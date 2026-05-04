@@ -112,7 +112,7 @@ class RoutineTemplates {
             restTime: 75,
           ),
           ExerciseTemplate(
-            exerciseId: 'chest_005', // Flexiones diamante
+            exerciseId: 'chest_004', // Flexiones diamante
             sets: 3,
             reps: '8-12',
             restTime: 75,
@@ -142,7 +142,7 @@ class RoutineTemplates {
             restTime: 60,
           ),
           ExerciseTemplate(
-            exerciseId: 'arms_006', // Fondos en silla
+            exerciseId: 'arms_006', // Kickback de tríceps
             sets: 3,
             reps: '10-12',
             restTime: 60,
@@ -183,7 +183,7 @@ class RoutineTemplates {
             restTime: 60,
           ),
           ExerciseTemplate(
-            exerciseId: 'legs_007', // Puente de glúteos
+            exerciseId: 'legs_005', // Peso muerto a una pierna
             sets: 3,
             reps: '12-15',
             restTime: 75,
@@ -218,7 +218,7 @@ class RoutineTemplates {
             restTime: 60,
           ),
           ExerciseTemplate(
-            exerciseId: 'chest_005', // Flexiones diamante
+            exerciseId: 'chest_004', // Flexiones diamante
             sets: 4,
             reps: '10-12',
             restTime: 60,
@@ -236,19 +236,19 @@ class RoutineTemplates {
             restTime: 75,
           ),
           ExerciseTemplate(
-            exerciseId: 'shld_004', // Flexiones en pino
+            exerciseId: 'shld_003', // Press militar con mochila
             sets: 3,
             reps: '6-8',
             restTime: 120,
           ),
           ExerciseTemplate(
-            exerciseId: 'arms_006', // Fondos en silla
+            exerciseId: 'arms_006', // Kickback de tríceps
             sets: 4,
             reps: '12-15',
             restTime: 60,
           ),
           ExerciseTemplate(
-            exerciseId: 'chest_005', // Flexiones diamante (tríceps)
+            exerciseId: 'chest_005', // Fondos entre sillas
             sets: 3,
             reps: '10-12',
             restTime: 60,

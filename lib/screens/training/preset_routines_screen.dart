@@ -19,7 +19,8 @@ class PresetRoutinesScreen extends StatefulWidget {
   State<PresetRoutinesScreen> createState() => _PresetRoutinesScreenState();
 }
 
-class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with SingleTickerProviderStateMixin {
+class _PresetRoutinesScreenState extends State<PresetRoutinesScreen>
+    with SingleTickerProviderStateMixin {
   String _selectedLevel = 'Todos';
   late TabController _tabController;
   User? _currentUser;
@@ -145,7 +146,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     }
   }
 
-  Future<void> _addRoutineFromTemplate(BuildContext context, RoutineTemplate template) async {
+  Future<void> _addRoutineFromTemplate(
+      BuildContext context, RoutineTemplate template) async {
     if (_isLoading) return;
     // Capturar referencias a ScaffoldMessenger y Navigator antes de cualquier await
     if (!mounted) return;
@@ -157,21 +159,23 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     if (exerciseBox.isEmpty) {
       scaffoldMessenger.showSnackBar(
         const SnackBar(
-          content: Text('⏳ Los ejercicios aún se están cargando. Intenta de nuevo en un momento.'),
+          content: Text(
+              '⏳ Los ejercicios aún se están cargando. Intenta de nuevo en un momento.'),
           backgroundColor: Colors.orange,
           duration: Duration(seconds: 3),
         ),
       );
       return;
     }
-    
+
     // Mostrar diálogo de selección de días ANTES de crear la rutina
     final selectedDays = await _showDaySelectionDialog(context, template.name);
-    
+
     // Si el usuario canceló, no hacer nada
     if (selectedDays == null || !mounted) return;
-    
-    debugPrint('[PresetRoutines] _addRoutineFromTemplate: starting for ${template.name}');
+
+    debugPrint(
+        '[PresetRoutines] _addRoutineFromTemplate: starting for ${template.name}');
 
     setState(() => _isLoading = true);
     try {
@@ -182,7 +186,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
       for (final exerciseTemplate in template.exercises) {
         final exerciseData = exerciseBox.get(exerciseTemplate.exerciseId);
         if (exerciseData == null) {
-          debugPrint('⚠️ Ejercicio no encontrado: ${exerciseTemplate.exerciseId}');
+          debugPrint(
+              '⚠️ Ejercicio no encontrado: ${exerciseTemplate.exerciseId}');
           continue;
         }
         final routineExercise = RoutineExercise(
@@ -201,7 +206,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
         daysOfWeek: selectedDays,
         exercises: routineExercises,
       );
-      debugPrint('[PresetRoutines] _addRoutineFromTemplate: createFullRoutine returned for ${template.name}');
+      debugPrint(
+          '[PresetRoutines] _addRoutineFromTemplate: createFullRoutine returned for ${template.name}');
       if (!mounted) return;
       scaffoldMessenger.showSnackBar(
         SnackBar(
@@ -293,9 +299,12 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
       );
     }
 
-    final recommendedRoutines = RoutineRecommendationService.getRecommendedRoutines(_currentUser!);
-    final personalizedRoutine = RoutineRecommendationService.generatePersonalizedRoutine(_currentUser!);
-    final recommendation = RoutineRecommendationService.getWeeklyRecommendation(_currentUser!);
+    final recommendedRoutines =
+        RoutineRecommendationService.getRecommendedRoutines(_currentUser!);
+    final personalizedRoutine =
+        RoutineRecommendationService.generatePersonalizedRoutine(_currentUser!);
+    final recommendation =
+        RoutineRecommendationService.getWeeklyRecommendation(_currentUser!);
 
     return Column(
       children: [
@@ -305,7 +314,10 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [colorScheme.primaryContainer, colorScheme.secondaryContainer],
+              colors: [
+                colorScheme.primaryContainer,
+                colorScheme.secondaryContainer
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -339,7 +351,7 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                           ),
                         ),
                         Text(
-                          '${_currentUser!.gender} • ${_currentUser!.age} años',
+                          '${_currentUser!.gender} • ${_currentUser!.effectiveAge} años',
                           style: theme.textTheme.bodyMedium,
                         ),
                         Text(
@@ -385,12 +397,13 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                 isPersonalized: true,
               ),
               const SizedBox(height: 8),
-              
+
               // Rutinas recomendadas
-              ...recommendedRoutines.map((template) =>
-                Padding(
+              ...recommendedRoutines.map(
+                (template) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: _buildRoutineCard(context, template, theme, colorScheme),
+                  child:
+                      _buildRoutineCard(context, template, theme, colorScheme),
                 ),
               ),
             ],
@@ -400,7 +413,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     );
   }
 
-  Widget _buildInfoChip({required IconData icon, required String label, required Color color}) {
+  Widget _buildInfoChip(
+      {required IconData icon, required String label, required Color color}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -484,7 +498,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        PhosphorIcons.magnifyingGlass(PhosphorIconsStyle.regular),
+                        PhosphorIcons.magnifyingGlass(
+                            PhosphorIconsStyle.regular),
                         size: 64,
                         color: Colors.grey,
                       ),
@@ -504,7 +519,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                   itemBuilder: (context, index) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: _buildRoutineCard(context, templates[index], theme, colorScheme),
+                      child: _buildRoutineCard(
+                          context, templates[index], theme, colorScheme),
                     );
                   },
                 ),
@@ -520,7 +536,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     ColorScheme colorScheme, {
     bool isPersonalized = false,
   }) {
-    final levelColor = isPersonalized ? Colors.purple : _getLevelColor(template.level);
+    final levelColor =
+        isPersonalized ? Colors.purple : _getLevelColor(template.level);
     final levelIcon = isPersonalized
         ? PhosphorIcons.sparkle(PhosphorIconsStyle.fill)
         : _getLevelIcon(template.level);
@@ -559,7 +576,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                       children: [
                         if (isPersonalized)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             margin: const EdgeInsets.only(bottom: 4),
                             decoration: BoxDecoration(
                               color: Colors.purple.withValues(alpha: 0.2),
@@ -603,7 +621,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              template.duration ?? template.estimatedDurationRange,
+                              template.duration ??
+                                  template.estimatedDurationRange,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: Colors.grey,
                               ),
@@ -656,13 +675,16 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton.icon(
-                    onPressed: () => _showTemplateDetails(context, template, theme),
+                    onPressed: () =>
+                        _showTemplateDetails(context, template, theme),
                     icon: Icon(PhosphorIcons.eye(PhosphorIconsStyle.regular)),
                     label: const Text('Ver detalles'),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: _isLoading ? null : () => _addRoutineFromTemplate(context, template),
+                    onPressed: _isLoading
+                        ? null
+                        : () => _addRoutineFromTemplate(context, template),
                     icon: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold)),
                     label: const Text('Agregar'),
                     style: ElevatedButton.styleFrom(
@@ -679,15 +701,17 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     );
   }
 
-  void _showTemplateDetails(BuildContext context, RoutineTemplate template, ThemeData theme) {
+  void _showTemplateDetails(
+      BuildContext context, RoutineTemplate template, ThemeData theme) {
     // Obtener la caja de ejercicios
     final exerciseBox = Hive.box<Exercise>('exercises');
-    
+
     // Verificar si hay ejercicios cargados
     if (exerciseBox.isEmpty) {
       ScaffoldMessenger.of(this.context).showSnackBar(
         const SnackBar(
-          content: Text('⏳ Cargando ejercicios, por favor espera un momento...'),
+          content:
+              Text('⏳ Cargando ejercicios, por favor espera un momento...'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -699,7 +723,7 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
       });
       return;
     }
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -717,7 +741,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Column(
                 children: [
@@ -755,9 +780,10 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                   final exercise = template.exercises[index];
                   // Obtener el nombre del ejercicio desde la base de datos
                   final exerciseData = exerciseBox.get(exercise.exerciseId);
-                  final exerciseName = exerciseData?.name ?? exercise.exerciseId;
+                  final exerciseName =
+                      exerciseData?.name ?? exercise.exerciseId;
                   final muscleGroup = exerciseData?.muscleGroup ?? '';
-                  
+
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
@@ -787,7 +813,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                               ),
                             ),
                           const SizedBox(height: 4),
-                          Text('${exercise.sets} series × ${exercise.reps} reps'),
+                          Text(
+                              '${exercise.sets} series × ${exercise.reps} reps'),
                           Text('Descanso: ${exercise.restTime}s'),
                         ],
                       ),
@@ -808,7 +835,8 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                         // contexto del bottom sheet que queda desactivado.
                         Navigator.of(context).pop();
                         final parentContext = this.context;
-                        Future.microtask(() => _addRoutineFromTemplate(parentContext, template));
+                        Future.microtask(() =>
+                            _addRoutineFromTemplate(parentContext, template));
                       },
                 icon: Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold)),
                 label: const Text('Agregar a mis rutinas'),
@@ -826,8 +854,17 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
     );
   }
 
-  Future<List<String>?> _showDaySelectionDialog(BuildContext context, String routineName) async {
-    final days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  Future<List<String>?> _showDaySelectionDialog(
+      BuildContext context, String routineName) async {
+    final days = [
+      'Lunes',
+      'Martes',
+      'Miércoles',
+      'Jueves',
+      'Viernes',
+      'Sábado',
+      'Domingo'
+    ];
     final daysShort = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
     final selectedDays = List<bool>.generate(7, (_) => false);
 
@@ -865,7 +902,9 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                               shape: BoxShape.circle,
                               color: selectedDays[index]
                                   ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  : Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest,
                             ),
                             child: Center(
                               child: Text(
@@ -874,7 +913,9 @@ class _PresetRoutinesScreenState extends State<PresetRoutinesScreen> with Single
                                   color: selectedDays[index]
                                       ? Theme.of(context).colorScheme.onPrimary
                                       : Theme.of(context).colorScheme.onSurface,
-                                  fontWeight: selectedDays[index] ? FontWeight.bold : FontWeight.normal,
+                                  fontWeight: selectedDays[index]
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
                                 ),
                               ),
                             ),

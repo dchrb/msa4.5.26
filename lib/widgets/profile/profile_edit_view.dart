@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 class ProfileEditView extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController nameController;
-  final TextEditingController ageController;
+  final TextEditingController birthDateController;
   final TextEditingController heightController;
   final TextEditingController weightController;
   final String? selectedGender;
@@ -17,6 +17,7 @@ class ProfileEditView extends StatelessWidget {
   final Map<String, String> genderOptions;
   final Map<String, String> activityLevelOptions;
   final VoidCallback onPickImage;
+  final VoidCallback onPickBirthDate;
   final VoidCallback onSaveProfile;
   final VoidCallback onCancel;
   final Function(String?) onGenderChanged;
@@ -26,7 +27,7 @@ class ProfileEditView extends StatelessWidget {
     super.key,
     required this.formKey,
     required this.nameController,
-    required this.ageController,
+    required this.birthDateController,
     required this.heightController,
     required this.weightController,
     required this.selectedGender,
@@ -35,6 +36,7 @@ class ProfileEditView extends StatelessWidget {
     required this.genderOptions,
     required this.activityLevelOptions,
     required this.onPickImage,
+    required this.onPickBirthDate,
     required this.onSaveProfile,
     required this.onCancel,
     required this.onGenderChanged,
@@ -119,16 +121,14 @@ class ProfileEditView extends StatelessWidget {
               const SizedBox(height: 16),
               _buildTextField(
                 context: context,
-                controller: ageController,
-                label: 'Edad',
+                controller: birthDateController,
+                label: 'Fecha de nacimiento',
                 icon: PhosphorIcons.cake(PhosphorIconsStyle.duotone),
-                keyboardType: TextInputType.number,
+                readOnly: true,
+                onTap: onPickBirthDate,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Introduce tu edad';
-                  }
-                  if (int.tryParse(value) == null || int.parse(value) <= 0) {
-                    return 'Introduce una edad válida';
+                    return 'Introduce tu fecha de nacimiento';
                   }
                   return null;
                 },
@@ -194,9 +194,10 @@ class ProfileEditView extends StatelessWidget {
                   final updatedUser = user.copyWith(showProfileFrame: newValue);
                   userProvider.updateUser(updatedUser);
                 },
-                secondary:
-                    Icon(PhosphorIcons.frameCorners(PhosphorIconsStyle.duotone)),
-                activeTrackColor: Theme.of(context).colorScheme.primary.withAlpha(128),
+                secondary: Icon(
+                    PhosphorIcons.frameCorners(PhosphorIconsStyle.duotone)),
+                activeTrackColor:
+                    Theme.of(context).colorScheme.primary.withAlpha(128),
               ),
               const SizedBox(height: 32),
               ElevatedButton(
@@ -227,11 +228,15 @@ class ProfileEditView extends StatelessWidget {
     required String label,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
+    bool readOnly = false,
+    VoidCallback? onTap,
     String? Function(String?)? validator,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      readOnly: readOnly,
+      onTap: onTap,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),

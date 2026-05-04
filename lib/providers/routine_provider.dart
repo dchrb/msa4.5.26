@@ -53,6 +53,7 @@ class RoutineProvider with ChangeNotifier {
 
   // Helper method to load associated exercises into RoutineExercise objects
   void _loadExercisesForRoutine(Routine routine) {
+    // Cargar los ejercicios reales en cada RoutineExercise
     if (routine.exercises == null) return;
     for (var routineExercise in routine.exercises!) {
       final exercise = _exerciseBox.get(routineExercise.exerciseId);

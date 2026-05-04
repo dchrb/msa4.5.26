@@ -6,6 +6,7 @@ import 'package:myapp/providers/user_provider.dart';
 import 'package:myapp/widgets/profile/selection_card.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 
 class CreateProfileScreen extends StatefulWidget {
   const CreateProfileScreen({super.key});
@@ -25,12 +26,13 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
 
   // User data
   late TextEditingController _nameController;
-  late TextEditingController _ageController;
+  late TextEditingController _birthDateController;
   late TextEditingController _heightController;
   late TextEditingController _weightController;
   String _selectedGender = 'male';
   String _activityLevel = 'sedentary';
   Uint8List? _profileImageBytes;
+  DateTime? _birthDate;
 
   final Map<String, Map<String, dynamic>> _genderOptions = {
     'male': {'label': 'Masculino', 'icon': PhosphorIcons.genderMale()},
@@ -50,9 +52,46 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
   void initState() {
     super.initState();
     _nameController = TextEditingController();
-    _ageController = TextEditingController();
+    _birthDateController = TextEditingController();
     _heightController = TextEditingController();
     _weightController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _birthDateController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  int _calculateAge(DateTime date) {
+    final now = DateTime.now();
+    var years = now.year - date.year;
+    final hasHadBirthdayThisYear = (now.month > date.month) ||
+        (now.month == date.month && now.day >= date.day);
+    if (!hasHadBirthdayThisYear) {
+      years -= 1;
+    }
+    return years < 0 ? 0 : years;
+  }
+
+  Future<void> _pickBirthDate() async {
+    final initialDate = _birthDate ?? DateTime(DateTime.now().year - 25, 1, 1);
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1900, 1, 1),
+      lastDate: DateTime.now(),
+    );
+    if (selected != null) {
+      setState(() {
+        _birthDate = selected;
+        _birthDateController.text = DateFormat('dd/MM/yyyy').format(selected);
+      });
+    }
   }
 
   Future<void> _pickImage() async {
@@ -91,7 +130,7 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final navigator = Navigator.of(context);
 
-    final age = int.tryParse(_ageController.text) ?? 0;
+    final age = _birthDate != null ? _calculateAge(_birthDate!) : 0;
     final height = double.tryParse(_heightController.text) ?? 0;
     final weight = double.tryParse(_weightController.text) ?? 0;
 
@@ -117,6 +156,7 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
         name: _nameController.text,
         gender: _selectedGender,
         age: age,
+        birthDate: _birthDate,
         height: height,
         weight: weight,
         activityLevel: _activityLevel,
@@ -217,10 +257,15 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
             ),
             const SizedBox(height: 20),
             TextFormField(
-              controller: _ageController,
-              decoration: const InputDecoration(labelText: 'Edad'),
-              keyboardType: TextInputType.number,
-              validator: (value) => value!.isEmpty ? 'Introduce tu edad' : null,
+              controller: _birthDateController,
+              readOnly: true,
+              onTap: _pickBirthDate,
+              decoration: const InputDecoration(
+                labelText: 'Fecha de nacimiento',
+              ),
+              validator: (value) => (value == null || value.isEmpty)
+                  ? 'Introduce tu fecha de nacimiento'
+                  : null,
             ),
             const SizedBox(height: 20),
             TextFormField(
@@ -289,7 +334,9 @@ class CreateProfileScreenState extends State<CreateProfileScreen> {
           ElevatedButton.icon(
             onPressed: _nextPage,
             icon: Icon(
-              _currentPage == 2 ? PhosphorIcons.check() : PhosphorIcons.arrowRight(),
+              _currentPage == 2
+                  ? PhosphorIcons.check()
+                  : PhosphorIcons.arrowRight(),
             ),
             label: Text(_currentPage == 2 ? 'Finalizar' : 'Siguiente'),
           ),

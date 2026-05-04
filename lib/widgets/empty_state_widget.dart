@@ -26,7 +26,8 @@ class EmptyStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final actualIconColor = iconColor ?? colorScheme.primary.withOpacity(0.6);
+    final actualIconColor =
+        iconColor ?? colorScheme.primary.withValues(alpha: 0.6);
 
     return Center(
       child: Padding(
@@ -38,7 +39,7 @@ class EmptyStateWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: actualIconColor.withOpacity(0.1),
+                color: actualIconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Icon(
@@ -66,7 +67,7 @@ class EmptyStateWidget extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.lato(
                   fontSize: 15,
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                   height: 1.4,
                 ),
               ),

@@ -14,8 +14,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
   final List<Map<String, String>> _sections = [
     {
       'title': '🏠 Inicio (Dashboard)',
-      'content':
-          'Pantalla principal que muestra un resumen de tu día:\n\n'
+      'content': 'Pantalla principal que muestra un resumen de tu día:\n\n'
           '• Bienvenida personalizada con tu nombre\n'
           '• Anillos de progreso diario: Agua, Comida y Entrenamientos\n'
           '• Card de entrenamientos: Muestra tu próxima rutina\n'
@@ -25,19 +24,20 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '💧 Agua',
-      'content':
-          'Registra y monitorea tu consumo de agua diario:\n\n'
+      'content': 'Registra y monitorea tu consumo de agua diario:\n\n'
           '• Pecera animada: Visualización progresiva del agua consumida\n'
-          '• Botones rápidos: 250ml, 500ml u otro cantidad personalizada\n'
+          '• Botones rápidos: Basados en tu tamaño de vaso y un valor extra\n'
           '• Historial: Revisa tus registros diarios de agua\n'
-          '• Meta diaria: Ajustable según tus necesidades\n'
+          '• Meta diaria: Ajustable según tus necesidades (toca la meta para editar)\n'
+          '• Plan de hidratación: Define tamaño de vaso y rango horario\n'
+          '• Recordatorios: Notificaciones dentro del rango horario definido\n'
+          '• Intervalo: Se calcula según tu meta y tamaño de vaso\n'
           '• Rachas: Completa la meta diaria para mantener tu racha activa\n\n'
           'Solo puedes registrar agua del día actual o pasado, no de fechas futuras.'
     },
     {
       'title': '🍽️ Menús',
-      'content':
-          'Planifica tus comidas para la semana:\n\n'
+      'content': 'Planifica tus comidas para la semana:\n\n'
           '• Planificador Semanal: Diseña el menú de los próximos días\n'
           '• Tipos de comida: Desayuno, Almuerzo, Cena y Snacks\n'
           '• Selecciona recetas: Elige de tus recetas guardadas\n'
@@ -51,8 +51,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '📝 Registro de Comidas',
-      'content':
-          'Registra las comidas que realmente consumiste:\n\n'
+      'content': 'Registra las comidas que realmente consumiste:\n\n'
           '• Toca "Nueva Comida" para registrar una comida realizada\n'
           '• Selecciona el tipo: Desayuno, Almuerzo, Cena o Snack\n'
           '• Agrega descripción de lo que comiste\n'
@@ -70,20 +69,37 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '💪 Entrenamientos',
-      'content':
-          'Gestiona tus rutinas de ejercicio:\n\n'
-          '• Crear rutinas: Diseña tus propias rutinas de entrenamiento\n'
-          '• Rutinas preestablecidas: Elige de plantillas profesionales\n'
-          '• Registra entrenamientos: Marca ejercicios completados\n'
-          '• Historial: Revisa tu historial de entrenamientos\n'
-          '• Rachas: Completa entrenamientos consecutivos\n'
-          '• Series y repeticiones: Personaliza cada ejercicio\n\n'
+      'content': 'Gestiona tus rutinas de ejercicio en todas sus pantallas:\n\n'
+          'Pantalla de Rutinas:\n'
+          '• Lista de rutinas creadas: Muestra nombre, descripcion y cantidad de ejercicios\n'
+          '• Boton "Entrenar": Abre la sesion de entrenamiento con la rutina seleccionada\n'
+          '• Crear rutina: Acceso directo para armar una rutina desde cero\n\n'
+          'Rutinas preestablecidas:\n'
+          '• Plantillas sugeridas por objetivo y nivel\n'
+          '• Vista previa: Muestra ejercicios, series y descansos antes de usar\n'
+          '• Puedes copiar una rutina preestablecida y editarla\n\n'
+          'Biblioteca de ejercicios:\n'
+          '• Filtros por grupo muscular, nivel y ubicacion\n'
+          '• Detalle del ejercicio: descripcion, GIF y recomendaciones\n\n'
+          'Entrenamiento en curso (Workout):\n'
+          '• Barra de progreso superior: % completado en la rutina\n'
+          '• Tarjetas por ejercicio: nombre, musculo, series y reps\n'
+          '• Registro de series: toca una serie para guardar reps y peso\n'
+          '• Descanso: se muestra el tiempo de descanso configurado\n\n'
+          'Modo "Entrenamiento por tiempo":\n'
+          '• Boton "Iniciar entrenamiento por tiempo": activa el flujo automatico\n'
+          '• Tiempo de ejercicio por tarjeta: ajusta con botones +/- (por defecto 30s)\n'
+          '• Al terminar el tiempo: el ejercicio se marca como hecho automaticamente\n'
+          '• Descanso automatico: siempre hay descanso entre ejercicios\n'
+          '• Salto a siguiente ejercicio: ocurre al finalizar el descanso\n\n'
+          'Historial y rachas:\n'
+          '• Cada entrenamiento finalizado se guarda en historial\n'
+          '• Mantener rachas suma XP y desbloquea logros\n\n'
           'Los entrenamientos completados cuentan hacia tu racha y te dan experiencia (XP).'
     },
     {
       'title': '📊 Progreso',
-      'content':
-          'Monitorea tu evolución a lo largo del tiempo:\n\n'
+      'content': 'Monitorea tu evolución a lo largo del tiempo:\n\n'
           '• Gráficos de progreso: Visualiza tendencias en agua, comida y entrenamientos\n'
           '• Mediciones corporales: Registra peso, medidas, porcentaje de grasa\n'
           '• Estadísticas: Promedio diario, totales semanales, etc.\n'
@@ -93,20 +109,20 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '🎯 Tareas Diarias',
-      'content':
-          'Gestiona tus tareas y hábitos diarios:\n\n'
+      'content': 'Gestiona tus tareas y hábitos diarios:\n\n'
           '• Tareas únicas: Para un día específico\n'
           '• Tareas recurrentes: Se repiten cada semana en días específicos\n'
           '• Pendientes: Lista de tareas sin completar\n'
           '• Completadas: Historial de tareas finalizadas\n'
           '• Calendario compacto: Vista semanal expandible a mes completo\n'
+          '• Hora elegida: Selecciona la hora al crear la tarea\n'
+          '• Sin hora: Recibirás 2 notificaciones diarias (08:00 y 20:00)\n'
           '• Rachas: Mantén tu racha de tareas completadas\n\n'
           'Solo puedes completar tareas de hoy o fechas pasadas.'
     },
     {
       'title': '🏆 Logros y Rachas',
-      'content':
-          'Sistema de gamificación y recompensas:\n\n'
+      'content': 'Sistema de gamificación y recompensas:\n\n'
           '• Logros: Desbloquea logros por completar objetivos\n'
           '• XP (Experiencia): Gana puntos por cada acción\n'
           '• Niveles: Sube de nivel acumulando XP\n'
@@ -117,8 +133,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '🧘 Meditación',
-      'content':
-          'Seguimiento de sesiones de meditación:\n\n'
+      'content': 'Seguimiento de sesiones de meditación:\n\n'
           '• Sesiones: Crea y registra tus meditaciones\n'
           '• Duración: Especifica cuánto tiempo meditaste\n'
           '• Tipo: Selecciona el tipo de meditación (guiada, libre, etc.)\n'
@@ -129,8 +144,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '⏱️ Ayuno',
-      'content':
-          'Monitorea tus períodos de ayuno:\n\n'
+      'content': 'Monitorea tus períodos de ayuno:\n\n'
           '• Registra ayunos: Duración y horarios\n'
           '• Tipos de ayuno: 16:8, 14:10, 24h, etc.\n'
           '• Historial: Revisa tus ayunos pasados\n'
@@ -141,8 +155,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '⚙️ Configuración',
-      'content':
-          'Personaliza tu experiencia:\n\n'
+      'content': 'Personaliza tu experiencia:\n\n'
           '• Tema: Elige entre claro, oscuro o automático\n'
           '• Color de tema: Personaliza el color principal\n'
           '• Metas: Ajusta tus metas diarias de agua, calorías, etc.\n'
@@ -153,8 +166,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '💾 Respaldo y Restauración',
-      'content':
-          'Guarda y restaura tus datos:\n\n'
+      'content': 'Guarda y restaura tus datos:\n\n'
           '• Exportar: Crea un respaldo de todos tus datos en JSON\n'
           '• Importar: Restaura un respaldo guardado\n'
           '• Ubicación: Selecciona dónde guardar el archivo\n'
@@ -165,9 +177,9 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '👤 Perfil',
-      'content':
-          'Gestiona tu información personal:\n\n'
-          '• Datos básicos: Nombre, edad, género\n'
+      'content': 'Gestiona tu información personal:\n\n'
+          '• Datos básicos: Nombre, fecha de nacimiento, género\n'
+          '• Edad automática: Se calcula según tu fecha de nacimiento\n'
           '• Medidas: Altura, peso inicial y objetivo\n'
           '• Objetivo: Pérdida de peso, ganancia muscular, etc.\n'
           '• Preferencias: Dieta y alimentos favoritos\n'
@@ -178,8 +190,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '📖 Recetas',
-      'content':
-          'Biblioteca de recetas:\n\n'
+      'content': 'Biblioteca de recetas:\n\n'
           '• Crear recetas: Diseña tus propias recetas\n'
           '• Ingredientes: Lista completa y cantidades\n'
           '• Preparación: Pasos detallados\n'
@@ -190,12 +201,12 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '🔔 Recordatorios',
-      'content':
-          'Configurar notificaciones:\n\n'
+      'content': 'Configurar notificaciones:\n\n'
           '• Recordatorios de agua: Notificaciones para beber agua\n'
           '• Recordatorios de comidas: Alertas para comidas programadas\n'
           '• Recordatorios de tareas: Notificaciones de tareas pendientes\n'
           '• Hora personalizada: Elige cuándo recibir notificaciones\n'
+          '• Formato de hora: Respeta 12h/24h según tu configuración\n'
           '• Frecuencia: Cada X horas o a hora específica\n'
           '• Silenciar: Desactiva notificaciones cuando necesites\n\n'
           'Los recordatorios te ayudan a mantener tus hábitos.'
@@ -204,21 +215,22 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
       'title': '📏 Mediciones Corporales',
       'content':
           'Registra tus medidas corporales para seguir tu progreso físico.\n\n'
-          'Funciones disponibles:\n'
-          '• Agregar nueva medición: Peso, cintura, pecho, brazos, muslos\n'
-          '• Historial: Ve cómo han cambiado tus medidas con el tiempo\n'
-          '• Rachas: Sigue rachas por completar mediciones\n'
-          '• Gráficos: Visualiza tu progreso con gráficos de tendencias\n\n'
-          'Consejos:\n'
-          '• Mide siempre a la misma hora del día\n'
-          '• Usa la misma unidad de medida (kg, cm, etc)\n'
-          '• Toma medidas una vez por semana para ver cambios significativos'
+              'Funciones disponibles:\n'
+              '• Agregar nueva medición: Peso, cintura, pecho, brazos, muslos\n'
+              '• Historial: Ve cómo han cambiado tus medidas con el tiempo\n'
+              '• Rachas: Sigue rachas por completar mediciones\n'
+              '• Gráficos: Visualiza tu progreso con gráficos de tendencias\n\n'
+              'Consejos:\n'
+              '• Mide siempre a la misma hora del día\n'
+              '• Usa la misma unidad de medida (kg, cm, etc)\n'
+              '• Toma medidas una vez por semana para ver cambios significativos'
     },
     {
       'title': '❓ Preguntas Frecuentes',
-      'content':
-          '¿Cómo cambio mi meta diaria de agua?\n'
+      'content': '¿Cómo cambio mi meta diaria de agua?\n'
           'Ve a Agua → Toca "Meta Diaria" → Edita la cantidad\n\n'
+          '¿Cómo configuro recordatorios de agua?\n'
+          'Ve a Agua → Plan de hidratación → Configurar\n\n'
           '¿Cómo creo una rutina de entrenamiento?\n'
           'Ve a Entrenamientos → Nueva Rutina → Agrega ejercicios\n\n'
           '¿Cómo veo mis logros desbloqueados?\n'
@@ -230,8 +242,7 @@ class _HelpManualScreenState extends State<HelpManualScreen> {
     },
     {
       'title': '❗ Acerca de la App',
-      'content':
-          'MSA - Mi Sistema de Salud es tu asistente personal de bienestar.\n\n'
+      'content': 'MSA - Mi Sistema de Salud es tu asistente personal de bienestar.\n\n'
           'Características principales:\n'
           '• Seguimiento integral de salud y hábitos\n'
           '• Sistema de logros y rachas motivador\n'

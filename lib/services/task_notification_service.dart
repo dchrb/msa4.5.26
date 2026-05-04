@@ -65,7 +65,7 @@ class TaskNotificationService {
             if (!task.shouldShowOnDay(today)) {
               continue;
             }
-            
+
             // Para tareas repetidas, usar isCompletedOnDay
             if (task.repeatType == TaskRepeatType.weekly) {
               if (!task.isCompletedOnDay(today)) {

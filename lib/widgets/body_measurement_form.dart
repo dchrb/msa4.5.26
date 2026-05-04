@@ -65,7 +65,8 @@ class _BodyMeasurementFormState extends State<BodyMeasurementForm> {
     Hive.box<BodyMeasurement>('body_measurements').add(newMeasurement);
 
     final userProvider = Provider.of<UserProvider>(context, listen: false);
-    final achievementService = Provider.of<AchievementService>(context, listen: false);
+    final achievementService =
+        Provider.of<AchievementService>(context, listen: false);
     final streaksService = StreaksService();
     final User? currentUser = userProvider.user;
 
@@ -82,10 +83,11 @@ class _BodyMeasurementFormState extends State<BodyMeasurementForm> {
       // Actualizar el usuario con el peso actual y, si es necesario, el peso inicial.
       final updatedUser = currentUser.copyWith(
         weight: weight,
-        initialWeight: currentUser.initialWeight ?? weight, // Guardar el peso inicial si no existe
+        initialWeight: currentUser.initialWeight ??
+            weight, // Guardar el peso inicial si no existe
       );
       userProvider.updateUser(updatedUser);
-      
+
       // Actualizar racha de medidas
       await streaksService.updateMeasurementStreak();
     }
@@ -200,14 +202,14 @@ class _BodyMeasurementFormState extends State<BodyMeasurementForm> {
         prefixIcon: icon != null ? Icon(icon) : null,
         suffixText: suffix,
         filled: true,
-        fillColor: theme.colorScheme.surface.withOpacity(0.6),
+        fillColor: theme.colorScheme.surface.withValues(alpha: 0.6),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
-            color: theme.colorScheme.onSurface.withOpacity(0.15),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.15),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -227,7 +229,9 @@ class _BodyMeasurementFormState extends State<BodyMeasurementForm> {
         if (isRequired && (value == null || value.trim().isEmpty)) {
           return 'Este campo es obligatorio.';
         }
-        if (value != null && value.isNotEmpty && double.tryParse(value) == null) {
+        if (value != null &&
+            value.isNotEmpty &&
+            double.tryParse(value) == null) {
           return 'Por favor, introduce un número válido.';
         }
         return null;

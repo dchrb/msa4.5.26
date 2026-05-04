@@ -103,7 +103,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   return EmptyStateWidget(
                     icon: Icons.notifications_none,
                     title: 'Aún no has creado recordatorios',
-                    subtitle: 'Toca el botón (+) para crear tu primer recordatorio',
+                    subtitle:
+                        'Toca el botón (+) para crear tu primer recordatorio',
                     iconColor: Colors.amber[400],
                   );
                 }
@@ -111,21 +112,22 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   children: [
                     ListView.separated(
                       padding: const EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    80,
-                  ), // Padding inferior para que el FAB no tape el último elemento
-                  itemCount: reminders.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final reminder = reminders[index];
-                    return _ReminderCard(
-                      reminder: reminder,
-                      onServiceStateChanged: _checkServiceStatus,
-                    );
-                  },
-                ),
+                        16,
+                        16,
+                        16,
+                        80,
+                      ), // Padding inferior para que el FAB no tape el último elemento
+                      itemCount: reminders.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final reminder = reminders[index];
+                        return _ReminderCard(
+                          reminder: reminder,
+                          onServiceStateChanged: _checkServiceStatus,
+                        );
+                      },
+                    ),
                   ],
                 );
               },
@@ -142,9 +144,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
             child: FloatingActionButton.extended(
               heroTag: 'foreground_service',
               onPressed: _toggleService,
-              backgroundColor: _isServiceRunning ? Colors.green : Colors.grey.shade600,
-              tooltip: _isServiceRunning ? 'Parar servicio' : 'Activar servicio',
-              icon: Icon(_isServiceRunning ? Icons.stop_rounded : Icons.play_arrow_rounded),
+              backgroundColor:
+                  _isServiceRunning ? Colors.green : Colors.grey.shade600,
+              tooltip:
+                  _isServiceRunning ? 'Parar servicio' : 'Activar servicio',
+              icon: Icon(_isServiceRunning
+                  ? Icons.stop_rounded
+                  : Icons.play_arrow_rounded),
               label: Text(_isServiceRunning ? 'Parar' : 'Activar'),
             ),
           ),
@@ -154,7 +160,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AddReminderScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const AddReminderScreen()),
               );
             },
             tooltip: 'Añadir Recordatorio',
@@ -204,11 +211,12 @@ class _ReminderCard extends StatelessWidget {
                   value: reminder.isActive,
                   onChanged: (bool value) async {
                     final notificationService = NotificationService();
-                    
+
                     // Si se está activando, verificar permisos primero
                     if (value) {
-                      final hasPermissions = await notificationService.checkAndRequestPermissions();
-                      
+                      final hasPermissions = await notificationService
+                          .checkAndRequestPermissions();
+
                       if (!hasPermissions) {
                         // Mostrar diálogo de permisos
                         if (context.mounted) {
@@ -239,7 +247,7 @@ class _ReminderCard extends StatelessWidget {
                         return; // No cambiar el estado del switch
                       }
                     }
-                    
+
                     final updatedReminder = reminder.copyWith(isActive: value);
                     await Hive.box<Reminder>(
                       'reminders',
@@ -249,7 +257,7 @@ class _ReminderCard extends StatelessWidget {
                       hour: reminder.hour,
                       minute: reminder.minute,
                     );
-                    
+
                     if (value) {
                       try {
                         await notificationService.scheduleWeeklyNotification(
@@ -259,19 +267,21 @@ class _ReminderCard extends StatelessWidget {
                           time,
                           reminder.days,
                         );
-                        
+
                         // Auto-iniciar el servicio foreground si no está corriendo
-                        final isServiceRunning = await ForegroundReminderService.isRunning();
+                        final isServiceRunning =
+                            await ForegroundReminderService.isRunning();
                         if (!isServiceRunning) {
                           await ForegroundReminderService.start();
                           onServiceStateChanged(); // Actualizar UI del padre
                         }
-                        
+
                         // Mostrar confirmación
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('✅ Recordatorio "${reminder.title}" activado\n🚀 Servicio de notificaciones iniciado'),
+                              content: Text(
+                                  '✅ Recordatorio "${reminder.title}" activado\n🚀 Servicio de notificaciones iniciado'),
                               backgroundColor: Colors.green,
                               duration: const Duration(seconds: 3),
                             ),
@@ -282,7 +292,7 @@ class _ReminderCard extends StatelessWidget {
                         await Hive.box<Reminder>(
                           'reminders',
                         ).put(reminder.id, reminder.copyWith(isActive: false));
-                        
+
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -297,11 +307,39 @@ class _ReminderCard extends StatelessWidget {
                         reminder.id.hashCode,
                         reminder.days,
                       );
-                      
+
+                      // Verificar si quedan recordatorios activos
+                      final remindersBox = Hive.box<Reminder>('reminders');
+                      final tasksBox = Hive.box('daily_tasks');
+                      final hasActiveReminders =
+                          remindersBox.values.any((r) => r.isActive);
+                      final hasTasks = tasksBox.isNotEmpty;
+
+                      // Si no quedan recordatorios ni tareas, detener el servicio
+                      if (!hasActiveReminders && !hasTasks) {
+                        final isServiceRunning =
+                            await ForegroundReminderService.isRunning();
+                        if (isServiceRunning) {
+                          await ForegroundReminderService.stop();
+                          onServiceStateChanged();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Recordatorio "${reminder.title}" desactivado\n⏹️ Servicio detenido (sin recordatorios activos)'),
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                      }
+
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Recordatorio "${reminder.title}" desactivado'),
+                            content: Text(
+                                'Recordatorio "${reminder.title}" desactivado'),
                           ),
                         );
                       }
@@ -347,23 +385,106 @@ class _ReminderCard extends StatelessWidget {
 
   String _formatTime(BuildContext context) {
     final time = TimeOfDay(hour: reminder.hour, minute: reminder.minute);
-    final timeFormatService = Provider.of<TimeFormatService>(context, listen: false);
+    final timeFormatService =
+        Provider.of<TimeFormatService>(context, listen: false);
     return timeFormatService.formatTimeOfDay(time, context);
   }
 
   void _confirmDelete(BuildContext context, Reminder reminder) {
-    showDialog(
+    final activeDays = reminder.days.where((d) => d).length;
+    if (activeDays > 1) {
+      showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('Eliminar recordatorio'),
+            content: const Text(
+              'Este recordatorio se repite varios días. ¿Qué deseas hacer?',
+            ),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Cancelar'),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+              ),
+              TextButton(
+                child: const Text('Solo un día'),
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+                  final selectedDayIndex =
+                      await _pickReminderDay(context, reminder);
+                  if (selectedDayIndex == null) return;
+
+                  final updatedDays = List<bool>.from(reminder.days);
+                  updatedDays[selectedDayIndex] = false;
+
+                  final notificationService = NotificationService();
+                  await notificationService.cancelWeeklyNotifications(
+                    reminder.id.hashCode,
+                    reminder.days,
+                  );
+
+                  if (updatedDays.every((d) => !d)) {
+                    await _deleteReminderCompletely(context, reminder);
+                    return;
+                  }
+
+                  final updatedReminder = reminder.copyWith(days: updatedDays);
+                  await Hive.box<Reminder>('reminders')
+                      .put(reminder.id, updatedReminder);
+
+                  if (reminder.isActive) {
+                    final time = TimeOfDay(
+                      hour: reminder.hour,
+                      minute: reminder.minute,
+                    );
+                    await notificationService.scheduleWeeklyNotification(
+                      reminder.id.hashCode,
+                      reminder.title,
+                      'Es hora de tu hábito diario.',
+                      time,
+                      updatedDays,
+                    );
+                  }
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('🗓️ Día eliminado del recordatorio'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+              ),
+              TextButton(
+                child: const Text(
+                  'Eliminar completamente',
+                  style: TextStyle(color: Colors.red),
+                ),
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+                  await _deleteReminderCompletely(context, reminder);
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    showDialog<void>(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Confirmar Eliminación'),
+          title: const Text('Eliminar recordatorio'),
           content: const Text(
             '¿Estás seguro de que deseas eliminar este recordatorio?',
           ),
           actions: <Widget>[
             TextButton(
               child: const Text('Cancelar'),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
             ),
             TextButton(
               child: const Text(
@@ -371,23 +492,102 @@ class _ReminderCard extends StatelessWidget {
                 style: TextStyle(color: Colors.red),
               ),
               onPressed: () async {
-                await Hive.box<Reminder>('reminders').delete(reminder.id);
-                await NotificationService().cancelWeeklyNotifications(
-                  reminder.id.hashCode,
-                  reminder.days,
-                );
-                if (context.mounted) {
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Recordatorio eliminado')),
-                  );
-                }
+                Navigator.of(dialogContext).pop();
+                await _deleteReminderCompletely(context, reminder);
               },
             ),
           ],
         );
       },
     );
+  }
+
+  Future<int?> _pickReminderDay(BuildContext context, Reminder reminder) async {
+    final dayLabels = const [
+      'Lunes',
+      'Martes',
+      'Miércoles',
+      'Jueves',
+      'Viernes',
+      'Sábado',
+      'Domingo',
+    ];
+    final activeDayIndices = <int>[];
+    for (int i = 0; i < reminder.days.length; i++) {
+      if (reminder.days[i]) {
+        activeDayIndices.add(i);
+      }
+    }
+
+    return showDialog<int>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Selecciona el día a eliminar'),
+        children: activeDayIndices
+            .map(
+              (index) => SimpleDialogOption(
+                onPressed: () => Navigator.of(dialogContext).pop(index),
+                child: Text(dayLabels[index]),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+
+  Future<void> _deleteReminderCompletely(
+      BuildContext context, Reminder reminder) async {
+    await Hive.box<Reminder>('reminders').delete(reminder.id);
+    await NotificationService().cancelWeeklyNotifications(
+      reminder.id.hashCode,
+      reminder.days,
+    );
+
+    final remindersBox = Hive.box<Reminder>('reminders');
+    final tasksBox = Hive.box('daily_tasks');
+    final hasActiveReminders = remindersBox.values.any((r) => r.isActive);
+    final hasTasks = tasksBox.isNotEmpty;
+
+    final isServiceRunning = await ForegroundReminderService.isRunning();
+
+    if (!hasActiveReminders && !hasTasks && isServiceRunning) {
+      await ForegroundReminderService.stop();
+      onServiceStateChanged();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Recordatorio eliminado\n⏹️ Servicio detenido (sin recordatorios activos)'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      return;
+    }
+
+    if ((hasActiveReminders || hasTasks) && isServiceRunning) {
+      await ForegroundReminderService.stop();
+      await Future.delayed(const Duration(milliseconds: 500));
+      await ForegroundReminderService.start();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Recordatorio eliminado\n🔄 Servicio actualizado'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return;
+    }
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Recordatorio eliminado'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   Widget _buildDaysRow(BuildContext context, List<bool> days) {

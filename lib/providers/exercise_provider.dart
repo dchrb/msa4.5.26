@@ -10,10 +10,10 @@ class ExerciseProvider with ChangeNotifier {
 
   List<Exercise> _exercises = [];
   List<Exercise> get exercises => _exercises;
-  
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  
+
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
 
@@ -24,7 +24,7 @@ class ExerciseProvider with ChangeNotifier {
   Future<void> _loadExercises() async {
     _isLoading = true;
     notifyListeners();
-    
+
     try {
       // Clear the box to ensure fresh data from the hardcoded list on every app start.
       await _exerciseBox.clear();
@@ -51,6 +51,7 @@ class ExerciseProvider with ChangeNotifier {
           advancedSets: exercise.advancedSets,
           advancedReps: exercise.advancedReps,
           recommendations: exercise.recommendations,
+          location: exercise.location,
         );
         await _exerciseBox.put(newExercise.id, newExercise);
       }
@@ -83,6 +84,7 @@ class ExerciseProvider with ChangeNotifier {
       advancedSets: exercise.advancedSets,
       advancedReps: exercise.advancedReps,
       recommendations: exercise.recommendations,
+      location: exercise.location,
     );
     await _exerciseBox.put(newExercise.id, newExercise);
     _exercises.add(newExercise);

@@ -82,7 +82,9 @@ class _DrawerMenuState extends State<DrawerMenu>
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: isHovered ? iconColor.withOpacity(0.1) : Colors.transparent,
+            color: isHovered
+                ? iconColor.withValues(alpha: 0.1)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border(
               left: BorderSide(
@@ -138,7 +140,9 @@ class _DrawerMenuState extends State<DrawerMenu>
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: isHovered ? iconColor.withOpacity(0.1) : Colors.transparent,
+            color: isHovered
+                ? iconColor.withValues(alpha: 0.1)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border(
               left: BorderSide(
@@ -190,7 +194,7 @@ class _DrawerMenuState extends State<DrawerMenu>
               end: Alignment.bottomCenter,
               colors: [
                 Theme.of(context).colorScheme.surface,
-                Theme.of(context).colorScheme.surface.withOpacity(0.95),
+                Theme.of(context).colorScheme.surface.withValues(alpha: 0.95),
               ],
             ),
           ),
@@ -205,11 +209,11 @@ class _DrawerMenuState extends State<DrawerMenu>
                         achievementService.userProfile.selectedTitle;
                     final frameAsset = getFrameForTitle(selectedTitle);
                     final headerTextColor =
-                      textColorForBackground(themeProvider.seedColor);
+                        textColorForBackground(themeProvider.seedColor);
                     final placeholderAvatarColor =
-                      Theme.of(context).brightness == Brightness.dark
-                        ? Colors.black.withOpacity(0.6)
-                        : Colors.white.withOpacity(0.9);
+                        Theme.of(context).brightness == Brightness.dark
+                            ? Colors.black.withValues(alpha: 0.6)
+                            : Colors.white.withValues(alpha: 0.9);
 
                     return ClipRRect(
                       borderRadius: const BorderRadius.vertical(
@@ -220,15 +224,16 @@ class _DrawerMenuState extends State<DrawerMenu>
                           gradient: LinearGradient(
                             colors: [
                               themeProvider.seedColor,
-                              themeProvider.seedColor.withOpacity(0.8),
-                              themeProvider.seedColor.withOpacity(0.6),
+                              themeProvider.seedColor.withValues(alpha: 0.8),
+                              themeProvider.seedColor.withValues(alpha: 0.6),
                             ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: themeProvider.seedColor.withOpacity(0.3),
+                              color: themeProvider.seedColor
+                                  .withValues(alpha: 0.3),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),
@@ -251,7 +256,8 @@ class _DrawerMenuState extends State<DrawerMenu>
                                       shape: BoxShape.circle,
                                       gradient: RadialGradient(
                                         colors: [
-                                          Colors.white.withOpacity(0.2 * value),
+                                          Colors.white
+                                              .withValues(alpha: 0.2 * value),
                                           Colors.transparent,
                                         ],
                                       ),
@@ -269,8 +275,8 @@ class _DrawerMenuState extends State<DrawerMenu>
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      Colors.white.withOpacity(0.1),
-                                      Colors.white.withOpacity(0.05),
+                                      Colors.white.withValues(alpha: 0.1),
+                                      Colors.white.withValues(alpha: 0.05),
                                     ],
                                   ),
                                 ),
@@ -308,12 +314,15 @@ class _DrawerMenuState extends State<DrawerMenu>
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
-                                                  color: headerTextColor.withValues(alpha: 0.3),
+                                                  color: headerTextColor
+                                                      .withValues(alpha: 0.3),
                                                   width: 2.5,
                                                 ),
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color: headerTextColor.withValues(alpha: 0.15),
+                                                    color: headerTextColor
+                                                        .withValues(
+                                                            alpha: 0.15),
                                                     blurRadius: 12,
                                                     spreadRadius: 1,
                                                   ),
@@ -329,10 +338,14 @@ class _DrawerMenuState extends State<DrawerMenu>
                                                 shape: BoxShape.circle,
                                                 gradient: LinearGradient(
                                                   colors: [
-                                                    themeProvider.seedColor.withValues(alpha: 0.3),
-                                                    themeProvider.seedColor.withValues(alpha: 0.1),
-                                                    Colors.white.withValues(alpha: 0.5),
-                                                    themeProvider.seedColor.withValues(alpha: 0.3),
+                                                    themeProvider.seedColor
+                                                        .withValues(alpha: 0.3),
+                                                    themeProvider.seedColor
+                                                        .withValues(alpha: 0.1),
+                                                    Colors.white
+                                                        .withValues(alpha: 0.5),
+                                                    themeProvider.seedColor
+                                                        .withValues(alpha: 0.3),
                                                   ],
                                                   begin: Alignment.topLeft,
                                                   end: Alignment.bottomRight,
@@ -348,7 +361,8 @@ class _DrawerMenuState extends State<DrawerMenu>
                                                 shape: BoxShape.circle,
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color: Colors.black.withValues(alpha: 0.2),
+                                                    color: Colors.black
+                                                        .withValues(alpha: 0.2),
                                                     blurRadius: 15,
                                                     spreadRadius: 1,
                                                     offset: const Offset(0, 4),
@@ -364,29 +378,28 @@ class _DrawerMenuState extends State<DrawerMenu>
                                                 ),
                                               ),
                                             ),
-                                            CircleAvatar(
+                                          CircleAvatar(
                                             radius: 32,
-                                            backgroundColor: user
-                                                  ?.profileImageBytes !=
-                                                null
-                                              ? Colors.transparent
-                                              : placeholderAvatarColor,
+                                            backgroundColor:
+                                                user?.profileImageBytes != null
+                                                    ? Colors.transparent
+                                                    : placeholderAvatarColor,
                                             backgroundImage: user
-                                                  ?.profileImageBytes !=
-                                                null
-                                              ? MemoryImage(
-                                                user!.profileImageBytes!)
-                                              : null,
+                                                        ?.profileImageBytes !=
+                                                    null
+                                                ? MemoryImage(
+                                                    user!.profileImageBytes!)
+                                                : null,
                                             child: user?.profileImageBytes ==
-                                                null
-                                              ? Icon(
-                                                PhosphorIcons.person(),
-                                                size: 30,
-                                                color:
-                                                  themeProvider.seedColor,
-                                                )
-                                              : null,
-                                            ),
+                                                    null
+                                                ? Icon(
+                                                    PhosphorIcons.person(),
+                                                    size: 30,
+                                                    color:
+                                                        themeProvider.seedColor,
+                                                  )
+                                                : null,
+                                          ),
                                           // Badge con nivel
                                           Positioned(
                                             bottom: -2,
@@ -413,7 +426,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                                                 boxShadow: [
                                                   BoxShadow(
                                                     color: Colors.amber
-                                                        .withOpacity(0.6),
+                                                        .withValues(alpha: 0.6),
                                                     blurRadius: 8,
                                                     spreadRadius: 1,
                                                   ),
@@ -464,7 +477,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                                                 shadows: [
                                                   Shadow(
                                                     color: Colors.black
-                                                        .withOpacity(0.3),
+                                                        .withValues(alpha: 0.3),
                                                     blurRadius: 4,
                                                     offset: const Offset(0, 2),
                                                   ),
@@ -479,7 +492,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                                               style: GoogleFonts.lato(
                                                 fontSize: 11,
                                                 color: headerTextColor
-                                                    .withOpacity(0.85),
+                                                    .withValues(alpha: 0.85),
                                               ),
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
@@ -508,7 +521,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: _hoveredItem == 'Inicio'
-                          ? themeProvider.seedColor.withOpacity(0.15)
+                          ? themeProvider.seedColor.withValues(alpha: 0.15)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       border: Border(
@@ -565,7 +578,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                       color: Theme.of(context)
                           .colorScheme
                           .onSurface
-                          .withOpacity(0.6),
+                          .withValues(alpha: 0.6),
                     ),
                   ),
                 ),
@@ -734,7 +747,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                     decoration: BoxDecoration(
                       color: _hoveredItem == 'Acerca de'
-                          ? Colors.blueGrey.withOpacity(0.1)
+                          ? Colors.blueGrey.withValues(alpha: 0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       border: Border(
@@ -787,7 +800,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                     decoration: BoxDecoration(
                       color: _hoveredItem == 'Respaldo'
-                          ? Colors.blue.withOpacity(0.1)
+                          ? Colors.blue.withValues(alpha: 0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       border: Border(
@@ -842,7 +855,7 @@ class _DrawerMenuState extends State<DrawerMenu>
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                     decoration: BoxDecoration(
                       color: _hoveredItem == 'Manual'
-                          ? Colors.green.withOpacity(0.1)
+                          ? Colors.green.withValues(alpha: 0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       border: Border(
@@ -908,7 +921,7 @@ class _DrawerMenuState extends State<DrawerMenu>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: iconColor.withOpacity(0.1),
+          color: iconColor.withValues(alpha: 0.1),
           width: 1,
         ),
       ),
@@ -920,7 +933,7 @@ class _DrawerMenuState extends State<DrawerMenu>
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
+              color: iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: iconColor, size: 20),
@@ -935,13 +948,13 @@ class _DrawerMenuState extends State<DrawerMenu>
           tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           childrenPadding:
               const EdgeInsets.only(left: 4, right: 4, bottom: 8, top: 4),
-          collapsedIconColor: iconColor.withOpacity(0.7),
+          collapsedIconColor: iconColor.withValues(alpha: 0.7),
           iconColor: iconColor,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           collapsedShape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          backgroundColor: iconColor.withOpacity(0.03),
+          backgroundColor: iconColor.withValues(alpha: 0.03),
           collapsedBackgroundColor: Colors.transparent,
           children: children,
         ),

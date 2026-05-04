@@ -167,7 +167,7 @@ class _EditRoutineScreenState extends State<EditRoutineScreen> {
           IconButton(icon: const Icon(Icons.save), onPressed: _saveRoutine),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Form(
           key: _formKey,
@@ -253,125 +253,124 @@ class _EditRoutineScreenState extends State<EditRoutineScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Expanded(
-                child: _routineExercises.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.fitness_center_outlined,
-                                size: 48,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Añade ejercicios a tu rutina',
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Usa el botón + para agregar',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+              if (_routineExercises.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.fitness_center_outlined,
+                        size: 48,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Añade ejercicios a tu rutina',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Usa el botón + para agregar',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ReorderableListView.builder(
+                  buildDefaultDragHandles: false,
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  itemCount: _routineExercises.length,
+                  physics: const NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemBuilder: (context, index) {
+                    final routineExercise = _routineExercises[index];
+                    return Card(
+                      key: ValueKey(routineExercise.hashCode),
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      elevation: 1.5,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: colorScheme.primaryContainer,
+                          child: Icon(
+                            Icons.fitness_center,
+                            color: colorScheme.onPrimaryContainer,
                           ),
                         ),
-                      )
-                    : ReorderableListView.builder(
-                        buildDefaultDragHandles: false,
-                        padding: const EdgeInsets.only(bottom: 80.0),
-                        itemCount: _routineExercises.length,
-                        itemBuilder: (context, index) {
-                          final routineExercise = _routineExercises[index];
-                          return Card(
-                            key: ValueKey(routineExercise.hashCode),
-                            margin: const EdgeInsets.symmetric(vertical: 6),
-                            elevation: 1.5,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        title: Text(routineExercise.exercise.name),
+                        subtitle: Wrap(
+                          spacing: 8,
+                          runSpacing: -6,
+                          children: [
+                            Chip(
+                              label: Text(
+                                '${routineExercise.sets} series',
+                              ),
+                              visualDensity: VisualDensity.compact,
                             ),
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
+                            Chip(
+                              label: Text(
+                                '${routineExercise.reps} reps',
                               ),
-                              leading: CircleAvatar(
-                                backgroundColor:
-                                    colorScheme.primaryContainer,
-                                child: Icon(
-                                  Icons.fitness_center,
-                                  color: colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                              title: Text(routineExercise.exercise.name),
-                              subtitle: Wrap(
-                                spacing: 8,
-                                runSpacing: -6,
-                                children: [
-                                  Chip(
-                                    label: Text(
-                                      '${routineExercise.sets} series',
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  Chip(
-                                    label: Text(
-                                      '${routineExercise.reps} reps',
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                ],
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: () => _showExerciseSettingsDialog(
-                                      exercise: routineExercise.exercise,
-                                      routineExercise: routineExercise,
-                                      index: index,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.delete_outline,
-                                      color: Colors.redAccent,
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _routineExercises.removeAt(index);
-                                      });
-                                    },
-                                  ),
-                                  ReorderableDragStartListener(
-                                    index: index,
-                                    child: Icon(
-                                      Icons.drag_handle,
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _showExerciseSettingsDialog(
+                                exercise: routineExercise.exercise,
+                                routineExercise: routineExercise,
+                                index: index,
                               ),
                             ),
-                          );
-                        },
-                        onReorder: (oldIndex, newIndex) {
-                          setState(() {
-                            if (newIndex > oldIndex) {
-                              newIndex -= 1;
-                            }
-                            final item = _routineExercises.removeAt(oldIndex);
-                            _routineExercises.insert(newIndex, item);
-                          });
-                        },
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.redAccent,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _routineExercises.removeAt(index);
+                                });
+                              },
+                            ),
+                            ReorderableDragStartListener(
+                              index: index,
+                              child: Icon(
+                                Icons.drag_handle,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-              ),
+                    );
+                  },
+                  onReorder: (oldIndex, newIndex) {
+                    setState(() {
+                      if (newIndex > oldIndex) {
+                        newIndex -= 1;
+                      }
+                      final item = _routineExercises.removeAt(oldIndex);
+                      _routineExercises.insert(newIndex, item);
+                    });
+                  },
+                ),
+              const SizedBox(height: 96),
             ],
           ),
         ),
@@ -442,7 +441,12 @@ class _ExerciseSettingsDialogState extends State<ExerciseSettingsDialog> {
   void initState() {
     super.initState();
     _sets = widget.routineExercise?.sets ?? 3;
-    _reps = widget.routineExercise?.reps ?? '8-12';
+    final measurement = (widget.exercise.measurement ?? '').toLowerCase();
+    if (measurement == 'time') {
+      _reps = widget.routineExercise?.reps ?? '1800';
+    } else {
+      _reps = widget.routineExercise?.reps ?? '8-12';
+    }
     _weight = widget.routineExercise?.weight;
     _restTime = widget.routineExercise?.restTime;
   }
@@ -499,19 +503,38 @@ class _ExerciseSettingsDialogState extends State<ExerciseSettingsDialog> {
                 },
                 onSaved: (value) => _sets = int.parse(value!),
               ),
-              TextFormField(
-                initialValue: _reps,
-                decoration: const InputDecoration(
-                  labelText: 'Repeticiones (ej. 8-12)',
+              if ((widget.exercise.measurement ?? '').toLowerCase() == 'time')
+                TextFormField(
+                  initialValue: _reps,
+                  decoration: const InputDecoration(
+                    labelText: 'Tiempo (segundos)',
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Introduce el tiempo en segundos';
+                    }
+                    if (int.tryParse(value) == null) {
+                      return 'Introduce un número válido';
+                    }
+                    return null;
+                  },
+                  onSaved: (value) => _reps = value!,
+                )
+              else
+                TextFormField(
+                  initialValue: _reps,
+                  decoration: const InputDecoration(
+                    labelText: 'Repeticiones (ej. 8-12)',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Introduce las repeticiones';
+                    }
+                    return null;
+                  },
+                  onSaved: (value) => _reps = value!,
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Introduce las repeticiones';
-                  }
-                  return null;
-                },
-                onSaved: (value) => _reps = value!,
-              ),
               TextFormField(
                 initialValue: _weight?.toString() ?? '',
                 decoration: const InputDecoration(labelText: 'Peso (opcional)'),

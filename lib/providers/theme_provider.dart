@@ -31,6 +31,7 @@ class ThemeProvider with ChangeNotifier {
 
   Future<void> loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
 
     final themeModeIndex = prefs.getInt(keyThemeMode);
     if (themeModeIndex != null) {

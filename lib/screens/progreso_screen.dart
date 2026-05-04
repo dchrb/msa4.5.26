@@ -32,7 +32,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
             child: Column(
               children: [
                 const SizedBox(height: 40),
@@ -123,7 +124,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -276,13 +280,17 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   borderRadius: BorderRadius.circular(16),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
                       gradient: isSelected
                           ? LinearGradient(
                               colors: [
                                 Theme.of(context).colorScheme.primary,
-                                Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                                Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.7),
                               ],
                             )
                           : null,
@@ -290,7 +298,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       border: Border.all(
                         color: isSelected
                             ? Colors.transparent
-                            : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                            : Theme.of(context)
+                                .colorScheme
+                                .outline
+                                .withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -300,7 +311,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         color: isSelected
                             ? Theme.of(context).colorScheme.onPrimary
                             : Theme.of(context).colorScheme.onSurface,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
                         fontSize: 13,
                       ),
                     ),
@@ -328,7 +340,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
+            color:
+                Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -351,7 +364,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       gradient: LinearGradient(
                         colors: [
                           Theme.of(context).colorScheme.secondaryContainer,
-                          Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.7),
+                          Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer
+                              .withValues(alpha: 0.7),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12),
@@ -382,7 +398,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -391,7 +410,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
               SizedBox(
                 height: 200,
                 child: ValueListenableBuilder(
-                  valueListenable: Hive.box<WaterLog>('water_logs').listenable(),
+                  valueListenable:
+                      Hive.box<WaterLog>('water_logs').listenable(),
                   builder: (context, Box<WaterLog> box, _) {
                     final now = DateTime.now();
                     DateTime startDate;
@@ -434,10 +454,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         gridData: FlGridData(
                           show: true,
                           drawVerticalLine: true,
-                          getDrawingHorizontalLine: (value) =>
-                              const FlLine(color: Colors.white10, strokeWidth: 1),
-                          getDrawingVerticalLine: (value) =>
-                              const FlLine(color: Colors.white10, strokeWidth: 1),
+                          getDrawingHorizontalLine: (value) => const FlLine(
+                              color: Colors.white10, strokeWidth: 1),
+                          getDrawingVerticalLine: (value) => const FlLine(
+                              color: Colors.white10, strokeWidth: 1),
                         ),
                         titlesData: FlTitlesData(
                           leftTitles: const AxisTitles(
@@ -489,7 +509,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                                 .asMap()
                                 .entries
                                 .map(
-                                  (e) => FlSpot(e.key.toDouble(), e.value.value),
+                                  (e) =>
+                                      FlSpot(e.key.toDouble(), e.value.value),
                                 )
                                 .toList(),
                             isCurved: true,
@@ -508,7 +529,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         ],
                         lineTouchData: LineTouchData(
                           touchTooltipData: LineTouchTooltipData(
-                            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+                            getTooltipItems:
+                                (List<LineBarSpot> touchedBarSpots) {
                               return touchedBarSpots.map((barSpot) {
                                 final flSpot = barSpot;
                                 final index = flSpot.x.toInt();
@@ -608,7 +630,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -619,7 +644,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                 child: ValueListenableBuilder(
                   valueListenable: Hive.box<User>('user_box').listenable(),
                   builder: (context, Box<User> userBox, _) {
-                    final currentUser = userBox.isNotEmpty ? userBox.getAt(0) : null;
+                    final currentUser =
+                        userBox.isNotEmpty ? userBox.getAt(0) : null;
                     return ValueListenableBuilder(
                       valueListenable: Hive.box<BodyMeasurement>(
                         'body_measurements',
@@ -628,20 +654,21 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         final now = DateTime.now();
                         DateTime startDate;
                         switch (_selectedPeriod) {
-                        case 'Último Mes':
-                          startDate = now.subtract(const Duration(days: 30));
-                          break;
-                        case 'Último Año':
-                          startDate = now.subtract(const Duration(days: 365));
-                          break;
-                        default:
-                          startDate = now.subtract(const Duration(days: 7));
+                          case 'Último Mes':
+                            startDate = now.subtract(const Duration(days: 30));
+                            break;
+                          case 'Último Año':
+                            startDate = now.subtract(const Duration(days: 365));
+                            break;
+                          default:
+                            startDate = now.subtract(const Duration(days: 7));
                         }
 
                         final measurements = box.values
                             .where(
                               (m) =>
-                                  m.timestamp.isAfter(startDate) && m.weight != null,
+                                  m.timestamp.isAfter(startDate) &&
+                                  m.weight != null,
                             )
                             .toList()
                           ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
@@ -654,168 +681,178 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                           );
                         }
 
-                    double minY = double.infinity;
-                    double maxY = double.negativeInfinity;
-                    int minIndex = -1;
-                    int maxIndex = -1;
+                        double minY = double.infinity;
+                        double maxY = double.negativeInfinity;
+                        int minIndex = -1;
+                        int maxIndex = -1;
 
-                    for (int i = 0; i < measurements.length; i++) {
-                      final weight = measurements[i].weight!;
-                      if (weight < minY) {
-                        minY = weight;
-                        minIndex = i;
-                      }
-                      if (weight > maxY) {
-                        maxY = weight;
-                        maxIndex = i;
-                      }
-                    }
+                        for (int i = 0; i < measurements.length; i++) {
+                          final weight = measurements[i].weight!;
+                          if (weight < minY) {
+                            minY = weight;
+                            minIndex = i;
+                          }
+                          if (weight > maxY) {
+                            maxY = weight;
+                            maxIndex = i;
+                          }
+                        }
 
-                    final spots = measurements
-                        .asMap()
-                        .entries
-                        .map((e) => FlSpot(e.key.toDouble(), e.value.weight!))
-                        .toList();
+                        final spots = measurements
+                            .asMap()
+                            .entries
+                            .map((e) =>
+                                FlSpot(e.key.toDouble(), e.value.weight!))
+                            .toList();
 
-                    return LineChart(
-                      LineChartData(
-                        gridData: FlGridData(
-                          show: true,
-                          drawVerticalLine: true,
-                          getDrawingHorizontalLine: (value) =>
-                              const FlLine(color: Colors.white10, strokeWidth: 1),
-                          getDrawingVerticalLine: (value) =>
-                              const FlLine(color: Colors.white10, strokeWidth: 1),
-                        ),
-                        titlesData: FlTitlesData(
-                          leftTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 30,
-                              interval: 1,
-                              getTitlesWidget: (value, meta) {
-                                final index = value.toInt();
-                                if (index >= 0 && index < measurements.length) {
-                                  final date = measurements[index].timestamp;
-                                  if (measurements.length > 7 &&
-                                      index %
-                                              (measurements.length / 7).round() !=
-                                          0) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 8.0),
-                                    child: Text(
-                                      DateFormat.MMMd().format(date),
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  );
-                                }
-                                return const Text('');
-                              },
-                            ),
-                          ),
-                        ),
-                        borderData: FlBorderData(
-                          show: true,
-                          border: Border.all(
-                            color: const Color(0xff37434d),
-                            width: 1,
-                          ),
-                        ),
-                        minX: 0,
-                        maxX: (measurements.length - 1).toDouble(),
-                        minY: minY - 5,
-                        maxY: maxY + 5,
-                        lineBarsData: [
-                          LineChartBarData(
-                            spots: spots,
-                            isCurved: true,
-                            color: Theme.of(context).colorScheme.primary,
-                            barWidth: 4,
-                            isStrokeCapRound: true,
-                            dotData: FlDotData(
+                        return LineChart(
+                          LineChartData(
+                            gridData: FlGridData(
                               show: true,
-                              getDotPainter: (spot, percent, barData, index) {
-                                if (index == minIndex || index == maxIndex) {
-                                  return FlDotCirclePainter(
-                                    radius: 8,
-                                    color: index == minIndex
-                                        ? Colors.redAccent
-                                        : Colors.greenAccent,
-                                    strokeWidth: 2,
-                                    strokeColor: Colors.white,
-                                  );
-                                }
-                                return FlDotCirclePainter(
-                                  radius: 4,
-                                  color: Theme.of(context).colorScheme.primary,
-                                );
-                              },
+                              drawVerticalLine: true,
+                              getDrawingHorizontalLine: (value) => const FlLine(
+                                  color: Colors.white10, strokeWidth: 1),
+                              getDrawingVerticalLine: (value) => const FlLine(
+                                  color: Colors.white10, strokeWidth: 1),
                             ),
-                            belowBarData: BarAreaData(
+                            titlesData: FlTitlesData(
+                              leftTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false),
+                              ),
+                              topTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false),
+                              ),
+                              rightTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false),
+                              ),
+                              bottomTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 30,
+                                  interval: 1,
+                                  getTitlesWidget: (value, meta) {
+                                    final index = value.toInt();
+                                    if (index >= 0 &&
+                                        index < measurements.length) {
+                                      final date =
+                                          measurements[index].timestamp;
+                                      if (measurements.length > 7 &&
+                                          index %
+                                                  (measurements.length / 7)
+                                                      .round() !=
+                                              0) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.only(top: 8.0),
+                                        child: Text(
+                                          DateFormat.MMMd().format(date),
+                                          style: const TextStyle(fontSize: 10),
+                                        ),
+                                      );
+                                    }
+                                    return const Text('');
+                                  },
+                                ),
+                              ),
+                            ),
+                            borderData: FlBorderData(
                               show: true,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withAlpha(50),
+                              border: Border.all(
+                                color: const Color(0xff37434d),
+                                width: 1,
+                              ),
                             ),
-                          ),
-                          // Línea de meta
-                          if (currentUser?.weightGoal != null)
-                            LineChartBarData(
-                              spots: [
-                                FlSpot(0, currentUser!.weightGoal!),
-                                FlSpot((measurements.length - 1).toDouble(), currentUser.weightGoal!),
-                              ],
-                              isCurved: false,
-                              color: Colors.green.shade400,
-                              barWidth: 2,
-                              isStrokeCapRound: true,
-                              dashArray: [5, 5],
-                              dotData: const FlDotData(show: false),
-                              belowBarData: BarAreaData(show: false),
-                            ),
-                        ],
-                        lineTouchData: LineTouchData(
-                          touchTooltipData: LineTouchTooltipData(
-                            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
-                              return touchedBarSpots.map((barSpot) {
-                                final flSpot = barSpot;
-                                final index = flSpot.x.toInt();
-                                final measurement = measurements[index];
-                                return LineTooltipItem(
-                                  '${measurement.weight} kg ',
-                                  const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: DateFormat.yMMMd()
-                                          .format(measurement.timestamp),
-                                      style: TextStyle(
-                                        color: Colors.grey[400],
-                                        fontWeight: FontWeight.normal,
-                                      ),
-                                    ),
+                            minX: 0,
+                            maxX: (measurements.length - 1).toDouble(),
+                            minY: minY - 5,
+                            maxY: maxY + 5,
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: spots,
+                                isCurved: true,
+                                color: Theme.of(context).colorScheme.primary,
+                                barWidth: 4,
+                                isStrokeCapRound: true,
+                                dotData: FlDotData(
+                                  show: true,
+                                  getDotPainter:
+                                      (spot, percent, barData, index) {
+                                    if (index == minIndex ||
+                                        index == maxIndex) {
+                                      return FlDotCirclePainter(
+                                        radius: 8,
+                                        color: index == minIndex
+                                            ? Colors.redAccent
+                                            : Colors.greenAccent,
+                                        strokeWidth: 2,
+                                        strokeColor: Colors.white,
+                                      );
+                                    }
+                                    return FlDotCirclePainter(
+                                      radius: 4,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                    );
+                                  },
+                                ),
+                                belowBarData: BarAreaData(
+                                  show: true,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withAlpha(50),
+                                ),
+                              ),
+                              // Línea de meta
+                              if (currentUser?.weightGoal != null)
+                                LineChartBarData(
+                                  spots: [
+                                    FlSpot(0, currentUser!.weightGoal!),
+                                    FlSpot((measurements.length - 1).toDouble(),
+                                        currentUser.weightGoal!),
                                   ],
-                                );
-                              }).toList();
-                            },
+                                  isCurved: false,
+                                  color: Colors.green.shade400,
+                                  barWidth: 2,
+                                  isStrokeCapRound: true,
+                                  dashArray: [5, 5],
+                                  dotData: const FlDotData(show: false),
+                                  belowBarData: BarAreaData(show: false),
+                                ),
+                            ],
+                            lineTouchData: LineTouchData(
+                              touchTooltipData: LineTouchTooltipData(
+                                getTooltipItems:
+                                    (List<LineBarSpot> touchedBarSpots) {
+                                  return touchedBarSpots.map((barSpot) {
+                                    final flSpot = barSpot;
+                                    final index = flSpot.x.toInt();
+                                    final measurement = measurements[index];
+                                    return LineTooltipItem(
+                                      '${measurement.weight} kg ',
+                                      const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      children: [
+                                        TextSpan(
+                                          text: DateFormat.yMMMd()
+                                              .format(measurement.timestamp),
+                                          style: TextStyle(
+                                            color: Colors.grey[400],
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }).toList();
+                                },
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    );
+                        );
                       },
                     );
                   },
@@ -855,9 +892,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
             periodText = 'en los últimos 7 días';
         }
 
-        final weeklyLogs = box.values
-            .where((log) => log.date.isAfter(startDate))
-            .toList();
+        final weeklyLogs =
+            box.values.where((log) => log.date.isAfter(startDate)).toList();
 
         final workoutsThisWeek = weeklyLogs.length;
         // CORRECCIÓN: Usar el campo correcto `durationInMinutes`
@@ -936,7 +972,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       periodText,
                       style: GoogleFonts.montserrat(
                         fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.6),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -946,7 +985,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                     children: [
                       Expanded(
                         child: _buildStatCard(
-                          icon: PhosphorIcons.calendarCheck(PhosphorIconsStyle.duotone),
+                          icon: PhosphorIcons.calendarCheck(
+                              PhosphorIconsStyle.duotone),
                           value: workoutsThisWeek.toString(),
                           label: 'Entrenamientos',
                           color: Colors.red,
@@ -1040,14 +1080,18 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               ValueListenableBuilder(
-                valueListenable: Hive.box<DailyMealPlan>('daily_meal_plans').listenable(),
+                valueListenable:
+                    Hive.box<DailyMealPlan>('daily_meal_plans').listenable(),
                 builder: (context, Box<DailyMealPlan> box, _) {
                   final now = DateTime.now();
                   DateTime startDate;
@@ -1070,7 +1114,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.all(16.0),
-                        child: Text('No hay comidas registradas en este período.'),
+                        child:
+                            Text('No hay comidas registradas en este período.'),
                       ),
                     );
                   }
@@ -1100,13 +1145,15 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           _buildStatCard(
-                            icon: PhosphorIcons.calendar(PhosphorIconsStyle.duotone),
+                            icon: PhosphorIcons.calendar(
+                                PhosphorIconsStyle.duotone),
                             value: totalDaysWithMeals.toString(),
                             label: 'Días con registro',
                             color: Colors.blue,
                           ),
                           _buildStatCard(
-                            icon: PhosphorIcons.bowlFood(PhosphorIconsStyle.duotone),
+                            icon: PhosphorIcons.bowlFood(
+                                PhosphorIconsStyle.duotone),
                             value: totalMeals.toString(),
                             label: 'Comidas totales',
                             color: Colors.green,
@@ -1116,12 +1163,19 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       const SizedBox(height: 20),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 16),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                              Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.1),
+                              Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest
+                                  .withValues(alpha: 0.3),
+                              Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest
+                                  .withValues(alpha: 0.1),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(12),
@@ -1133,7 +1187,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.7),
                           ),
                         ),
                       ),
@@ -1143,25 +1200,37 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         children: [
                           _buildNutrientColumn(
                             'Calorías',
-                            (totalCalories / totalDaysWithMeals).toStringAsFixed(0),
+                            (totalDaysWithMeals > 0
+                                    ? totalCalories / totalDaysWithMeals
+                                    : 0)
+                                .toStringAsFixed(0),
                             'kcal',
                             Colors.orange,
                           ),
                           _buildNutrientColumn(
                             'Proteína',
-                            (totalProtein / totalDaysWithMeals).toStringAsFixed(1),
+                            (totalDaysWithMeals > 0
+                                    ? totalProtein / totalDaysWithMeals
+                                    : 0)
+                                .toStringAsFixed(1),
                             'g',
                             Colors.red,
                           ),
                           _buildNutrientColumn(
                             'Carbos',
-                            (totalCarbs / totalDaysWithMeals).toStringAsFixed(1),
+                            (totalDaysWithMeals > 0
+                                    ? totalCarbs / totalDaysWithMeals
+                                    : 0)
+                                .toStringAsFixed(1),
                             'g',
                             Colors.blue,
                           ),
                           _buildNutrientColumn(
                             'Grasa',
-                            (totalFat / totalDaysWithMeals).toStringAsFixed(1),
+                            (totalDaysWithMeals > 0
+                                    ? totalFat / totalDaysWithMeals
+                                    : 0)
+                                .toStringAsFixed(1),
                             'g',
                             Colors.green,
                           ),
@@ -1178,7 +1247,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
     );
   }
 
-  Widget _buildNutrientColumn(String label, String value, String unit, Color color) {
+  Widget _buildNutrientColumn(
+      String label, String value, String unit, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       decoration: BoxDecoration(
@@ -1285,7 +1355,10 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
             style: GoogleFonts.montserrat(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.7),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1338,7 +1411,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      PhosphorIcons.clockCounterClockwise(PhosphorIconsStyle.duotone),
+                      PhosphorIcons.clockCounterClockwise(
+                          PhosphorIconsStyle.duotone),
                       color: Colors.purple,
                       size: 24,
                     ),
@@ -1363,14 +1437,18 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               ValueListenableBuilder(
-                valueListenable: Hive.box<FastingLog>('fasting_logs').listenable(),
+                valueListenable:
+                    Hive.box<FastingLog>('fasting_logs').listenable(),
                 builder: (context, Box<FastingLog> box, _) {
                   final now = DateTime.now();
                   DateTime startDate;
@@ -1386,14 +1464,17 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   }
 
                   final fastingLogs = box.values
-                      .where((log) => log.startTime.isAfter(startDate) && log.endTime != null)
+                      .where((log) =>
+                          log.startTime.isAfter(startDate) &&
+                          log.endTime != null)
                       .toList();
 
                   if (fastingLogs.isEmpty) {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.all(16.0),
-                        child: Text('No hay registros de ayuno en este período.'),
+                        child:
+                            Text('No hay registros de ayuno en este período.'),
                       ),
                     );
                   }
@@ -1403,10 +1484,12 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                     0,
                     (sum, log) => sum + log.durationInSeconds,
                   );
-                  
+
                   double avgHours = (totalSeconds / totalFasts / 3600);
-                  int longestSeconds = fastingLogs.map((log) => log.durationInSeconds).reduce((a, b) => a > b ? a : b);
-                  
+                  int longestSeconds = fastingLogs
+                      .map((log) => log.durationInSeconds)
+                      .reduce((a, b) => a > b ? a : b);
+
                   String formatDuration(int seconds) {
                     final hours = seconds ~/ 3600;
                     final minutes = (seconds % 3600) ~/ 60;
@@ -1419,7 +1502,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         children: [
                           Expanded(
                             child: _buildStatCard(
-                              icon: PhosphorIcons.listChecks(PhosphorIconsStyle.duotone),
+                              icon: PhosphorIcons.listChecks(
+                                  PhosphorIconsStyle.duotone),
                               value: totalFasts.toString(),
                               label: 'Ayunos completados',
                               color: Colors.purple,
@@ -1428,7 +1512,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildStatCard(
-                              icon: PhosphorIcons.chartBar(PhosphorIconsStyle.duotone),
+                              icon: PhosphorIcons.chartBar(
+                                  PhosphorIconsStyle.duotone),
                               value: avgHours.toStringAsFixed(1),
                               label: 'Promedio (horas)',
                               color: Colors.deepPurple,
@@ -1438,7 +1523,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 16),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -1556,14 +1642,18 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                   _selectedPeriod,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               ValueListenableBuilder(
-                valueListenable: Hive.box<String>('meditation_logs_json').listenable(),
+                valueListenable:
+                    Hive.box<String>('meditation_logs_json').listenable(),
                 builder: (context, Box<String> box, _) {
                   // Obtener la fecha de inicio según el período seleccionado
                   final now = DateTime.now();
@@ -1584,12 +1674,14 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
 
                   // Filtrar por período
                   final meditationLogs = allLogs
-                      .where((log) => (log['startTime'] as DateTime).isAfter(startDate))
+                      .where((log) =>
+                          (log['startTime'] as DateTime).isAfter(startDate))
                       .toList();
 
                   if (meditationLogs.isEmpty) {
                     return const Center(
-                      child: Text('No hay registros de meditación en este período.'),
+                      child: Text(
+                          'No hay registros de meditación en este período.'),
                     );
                   }
 
@@ -1626,7 +1718,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                         children: [
                           Expanded(
                             child: _buildStatCard(
-                              icon: PhosphorIcons.calendarCheck(PhosphorIconsStyle.duotone),
+                              icon: PhosphorIcons.calendarCheck(
+                                  PhosphorIconsStyle.duotone),
                               value: '$uniqueDays',
                               label: 'Días activos',
                               color: Colors.teal,
@@ -1635,7 +1728,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildStatCard(
-                              icon: PhosphorIcons.list(PhosphorIconsStyle.duotone),
+                              icon: PhosphorIcons.list(
+                                  PhosphorIconsStyle.duotone),
                               value: '$totalSessions',
                               label: 'Sesiones',
                               color: Colors.cyan,
@@ -1644,7 +1738,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildStatCard(
-                              icon: PhosphorIcons.chartBar(PhosphorIconsStyle.duotone),
+                              icon: PhosphorIcons.chartBar(
+                                  PhosphorIconsStyle.duotone),
                               value: avgMinutes.toStringAsFixed(1),
                               label: 'Promedio (min)',
                               color: Colors.lightBlue,
@@ -1654,7 +1749,8 @@ class _ProgresoScreenState extends State<ProgresoScreen> {
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 20),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [

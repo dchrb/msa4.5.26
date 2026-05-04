@@ -96,10 +96,10 @@ class DefaultRoutines {
     final exercisesList = [
       // PUSH (Empuje)
       RoutineExercise(exerciseId: 'chest_001', sets: 4, reps: '12', restTime: 60),
-      RoutineExercise(exerciseId: 'chest_001', sets: 4, reps: '15', restTime: 60),
-      RoutineExercise(exerciseId: 'legs_001', sets: 4, reps: '20', restTime: 60),
-      RoutineExercise(exerciseId: 'shld_002', sets: 3, reps: '10', restTime: 60), // Handstand hold asistido
-      RoutineExercise(exerciseId: 'back_001', sets: 4, reps: '12', restTime: 60),
+      RoutineExercise(exerciseId: 'chest_004', sets: 4, reps: '10', restTime: 60),
+      RoutineExercise(exerciseId: 'chest_005', sets: 4, reps: '10', restTime: 60),
+      RoutineExercise(exerciseId: 'shld_003', sets: 3, reps: '10', restTime: 60),
+      RoutineExercise(exerciseId: 'arms_011', sets: 3, reps: '12', restTime: 45),
       // PULL (Tracción)
       RoutineExercise(exerciseId: 'back_001', sets: 4, reps: '8', restTime: 90),
       RoutineExercise(exerciseId: 'back_013', sets: 4, reps: '12', restTime: 60),
@@ -241,7 +241,7 @@ class DefaultRoutines {
       RoutineExercise(exerciseId: 'chest_012', sets: 4, reps: '8', restTime: 90),
       RoutineExercise(exerciseId: 'chest_013', sets: 3, reps: '6', restTime: 90),
       RoutineExercise(exerciseId: 'back_001', sets: 4, reps: '10', restTime: 90),
-      RoutineExercise(exerciseId: 'shld_004', sets: 3, reps: '5', restTime: 120),
+      RoutineExercise(exerciseId: 'shld_002', sets: 3, reps: '5', restTime: 120),
       RoutineExercise(exerciseId: 'legs_014', sets: 3, reps: '8', restTime: 90),
       RoutineExercise(exerciseId: 'abs_012', sets: 3, reps: '5', restTime: 90),
       RoutineExercise(exerciseId: 'abs_013', sets: 3, reps: '45s', restTime: 60),

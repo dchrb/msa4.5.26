@@ -30,8 +30,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   Timer? _timer;
   int _countdownTime = 0;
+  int _timerTotalSeconds = 0;
   bool _isResting = false;
   int? _restingExerciseIndex;
+  bool _isExerciseTimer = false;
+  int? _exerciseTimerIndex; // Para rastrear qué ejercicio está en timer
+  bool _autoModeActive = false;
+  int? _autoExerciseIndex;
+  int? _pendingNextExerciseIndex;
+  static const int _defaultAutoRestSeconds = 30;
+  late Map<int, int> _exerciseDurationsSeconds;
 
   @override
   void initState() {
@@ -42,6 +50,27 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       for (var i = 0; i < (widget.routine.exercises?.length ?? 0); i++)
         i: List.generate(widget.routine.exercises![i].sets, (_) => null),
     };
+    _exerciseDurationsSeconds = {
+      for (var i = 0; i < (widget.routine.exercises?.length ?? 0); i++)
+        i: _getInitialDuration(widget.routine.exercises![i]),
+    };
+  }
+
+  int _getInitialDuration(dynamic routineExercise) {
+    try {
+      final exercise = routineExercise.exercise;
+      if (exercise?.measurement == 'time') {
+        // Para ejercicios de tiempo, reps contiene los segundos
+        final reps = routineExercise.reps as String;
+        final seconds = int.tryParse(reps.replaceAll(RegExp(r'[^0-9]'), ''));
+        if (seconds != null && seconds > 0) {
+          return seconds;
+        }
+      }
+    } catch (e) {
+      // Si hay error, usar valor por defecto
+    }
+    return 30; // Valor por defecto (30 segundos)
   }
 
   @override
@@ -51,6 +80,89 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     super.dispose();
   }
 
+  void _startExerciseTimer(int exerciseIndex, int exerciseTimeInSeconds) {
+    if (exerciseTimeInSeconds <= 0) return;
+
+    _cancelRestTimer();
+
+    setState(() {
+      _countdownTime = exerciseTimeInSeconds;
+      _timerTotalSeconds = exerciseTimeInSeconds;
+      _isExerciseTimer = true;
+      _exerciseTimerIndex = exerciseIndex;
+    });
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_countdownTime > 0) {
+        setState(() {
+          _countdownTime--;
+        });
+      } else {
+        // El ejercicio terminó, cancelar el timer
+        _handleExerciseTimerComplete(exerciseIndex);
+      }
+    });
+  }
+
+  void _cancelExerciseTimer() {
+    _timer?.cancel();
+    if (mounted) {
+      setState(() {
+        _isExerciseTimer = false;
+        _exerciseTimerIndex = null;
+        _countdownTime = 0;
+        _timerTotalSeconds = 0;
+      });
+    }
+  }
+
+  void _handleExerciseTimerComplete(int exerciseIndex) {
+    _cancelExerciseTimer();
+
+    if (!_autoModeActive || _autoExerciseIndex != exerciseIndex) {
+      return;
+    }
+
+    _markExerciseAsCompleted(exerciseIndex);
+
+    final routineExercise = widget.routine.exercises![exerciseIndex];
+    final restTime = routineExercise.restTime ?? 0;
+    final effectiveRestTime = restTime > 0 ? restTime : _defaultAutoRestSeconds;
+    _pendingNextExerciseIndex = exerciseIndex + 1;
+    _startRestTimer(exerciseIndex, effectiveRestTime);
+  }
+
+  void _markExerciseAsCompleted(int exerciseIndex) {
+    final routineExercise = widget.routine.exercises![exerciseIndex];
+    final reps = _parseRepsValue(routineExercise.reps);
+    final weight = routineExercise.weight ?? 0.0;
+
+    setState(() {
+      final logs = _setsData[exerciseIndex];
+      if (logs == null) return;
+      for (var i = 0; i < logs.length; i++) {
+        if (logs[i] == null) {
+          logs[i] = SetLog(
+            reps: reps,
+            weight: weight,
+            isCompleted: true,
+          );
+        } else {
+          logs[i]!.isCompleted = true;
+        }
+      }
+    });
+  }
+
+  int _parseRepsValue(String repsText) {
+    final trimmed = repsText.trim().toLowerCase();
+    final numeric = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+    if (numeric.isEmpty) {
+      return 0;
+    }
+    return int.tryParse(numeric) ?? 0;
+  }
+
   void _startRestTimer(int exerciseIndex, int restTimeInSeconds) {
     if (restTimeInSeconds <= 0) return;
 
@@ -58,6 +170,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
     setState(() {
       _countdownTime = restTimeInSeconds;
+      _timerTotalSeconds = restTimeInSeconds;
       _isResting = true;
       _restingExerciseIndex = exerciseIndex;
     });
@@ -69,24 +182,33 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         });
       } else {
         // El descanso terminó, avanzar automáticamente al siguiente ejercicio
-        _advanceToNextExercise(exerciseIndex);
+        _handleRestTimerComplete(exerciseIndex);
       }
     });
   }
 
   void _advanceToNextExercise(int currentExerciseIndex) {
     _cancelRestTimer();
-    
+
     if (mounted) {
-      // Desplazarse al siguiente ejercicio
       final nextExerciseIndex = currentExerciseIndex + 1;
       if (nextExerciseIndex < (widget.routine.exercises?.length ?? 0)) {
-        // Usar una pequeña demora para que el scroll sea suave
-        Future.delayed(const Duration(milliseconds: 300), () {
+        // Usar WidgetsBinding para asegurar que el widget esté renderizado
+        WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _scrollController.hasClients) {
+            // Obtener la posición máxima del scroll
+            final maxScroll = _scrollController.position.maxScrollExtent;
+            final currentScroll = _scrollController.position.pixels;
+
+            // Calcular la posición de scroll suave
+            final nextPosition =
+                currentScroll + 400; // Más distancia para un ejercicio completo
+            final finalPosition =
+                nextPosition > maxScroll ? maxScroll : nextPosition;
+
             _scrollController.animateTo(
-              _scrollController.position.pixels + 250,
-              duration: const Duration(milliseconds: 500),
+              finalPosition,
+              duration: const Duration(milliseconds: 800),
               curve: Curves.easeInOut,
             );
           }
@@ -101,24 +223,135 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       setState(() {
         _isResting = false;
         _restingExerciseIndex = null;
+        _isExerciseTimer = false;
+        _exerciseTimerIndex = null;
         _countdownTime = 0;
+        _timerTotalSeconds = 0;
       });
     }
+  }
+
+  void _handleRestTimerComplete(int currentExerciseIndex) {
+    final nextIndex = _pendingNextExerciseIndex;
+    _cancelRestTimer();
+
+    if (_autoModeActive && nextIndex != null) {
+      _pendingNextExerciseIndex = null;
+      final totalExercises = widget.routine.exercises?.length ?? 0;
+      if (nextIndex >= totalExercises) {
+        _stopAutoWorkout();
+      } else {
+        _startAutoExercise(nextIndex);
+      }
+      return;
+    }
+
+    _advanceToNextExercise(currentExerciseIndex);
+  }
+
+  void _skipRestTimer() {
+    final nextIndex = _pendingNextExerciseIndex;
+    _cancelRestTimer();
+
+    if (_autoModeActive && nextIndex != null) {
+      _pendingNextExerciseIndex = null;
+      final totalExercises = widget.routine.exercises?.length ?? 0;
+      if (nextIndex >= totalExercises) {
+        _stopAutoWorkout();
+      } else {
+        _startAutoExercise(nextIndex);
+      }
+    }
+  }
+
+  void _startAutoWorkout() {
+    if ((widget.routine.exercises?.isEmpty ?? true)) return;
+    setState(() {
+      _autoModeActive = true;
+    });
+    _startAutoExercise(0);
+  }
+
+  void _stopAutoWorkout() {
+    setState(() {
+      _autoModeActive = false;
+      _autoExerciseIndex = null;
+      _pendingNextExerciseIndex = null;
+    });
+    _cancelExerciseTimer();
+    _cancelRestTimer();
+  }
+
+  void _startAutoExercise(int exerciseIndex) {
+    final totalExercises = widget.routine.exercises?.length ?? 0;
+    if (exerciseIndex >= totalExercises) {
+      _stopAutoWorkout();
+      return;
+    }
+
+    _autoExerciseIndex = exerciseIndex;
+    _pendingNextExerciseIndex = null;
+    _scrollToExerciseIndex(exerciseIndex);
+
+    final duration = _exerciseDurationsSeconds[exerciseIndex] ?? 60;
+    _startExerciseTimer(exerciseIndex, duration);
+  }
+
+  void _scrollToExerciseIndex(int index) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      final target = (index * 420).toDouble();
+      final finalPosition = target > maxScroll ? maxScroll : target;
+      _scrollController.animateTo(
+        finalPosition,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  void _updateExerciseDuration(int exerciseIndex, int seconds) {
+    const minSeconds = 30;
+    const maxSeconds = 7200; // 2 horas máximo
+    final clamped = seconds.clamp(minSeconds, maxSeconds);
+    setState(() {
+      _exerciseDurationsSeconds[exerciseIndex] = clamped;
+    });
+  }
+
+  String _formatDuration(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remaining = seconds % 60;
+    if (minutes > 0 && remaining > 0) {
+      return '${minutes}m ${remaining}s';
+    }
+    if (minutes > 0) {
+      return '${minutes}m';
+    }
+    return '${remaining}s';
   }
 
   Widget _buildRestTimerBanner() {
     final minutes = _countdownTime ~/ 60;
     final seconds = _countdownTime % 60;
-    final progress = _restingExerciseIndex != null
-        ? 1 - (_countdownTime / (widget.routine.exercises![_restingExerciseIndex!].restTime ?? 60))
-        : 0.0;
+    final isRest = _isResting;
+    final isExercise = _isExerciseTimer;
+
+    final timerLabel =
+        isExercise ? '⏱️ Tiempo de Ejercicio' : 'Tiempo de Descanso';
+    final totalSeconds = _timerTotalSeconds > 0 ? _timerTotalSeconds : 1;
+    final progress = 1 - (_countdownTime / totalSeconds);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.blue.shade700, Colors.blue.shade500],
+          colors: [
+            isExercise ? Colors.orange.shade600 : Colors.blue.shade700,
+            isExercise ? Colors.orange.shade400 : Colors.blue.shade500,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -135,13 +368,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.timer, color: Colors.white, size: 24),
-                  SizedBox(width: 8),
+                  Icon(
+                    isExercise ? Icons.fitness_center : Icons.timer,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 8),
                   Text(
-                    'Tiempo de Descanso',
-                    style: TextStyle(
+                    timerLabel,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -149,17 +386,18 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   ),
                 ],
               ),
-              TextButton.icon(
-                onPressed: _cancelRestTimer,
-                icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                label: const Text(
-                  'Saltar',
-                  style: TextStyle(color: Colors.white),
+              if (isRest)
+                TextButton.icon(
+                  onPressed: _skipRestTimer,
+                  icon: const Icon(Icons.close, color: Colors.white, size: 18),
+                  label: const Text(
+                    'Saltar',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  ),
                 ),
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.2),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -205,10 +443,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final exerciseProvider = Provider.of<ExerciseProvider>(
-      context,
-      listen: false,
-    );
+    final exerciseProvider = Provider.of<ExerciseProvider>(context);
     final routineExercises = widget.routine.exercises;
     final totalExercises = routineExercises?.length ?? 0;
     final completedExercises = _calculateCompletedExercises();
@@ -232,38 +467,66 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           ? const Center(
               child: Text('Esta rutina no tiene ejercicios todavía.'),
             )
-          : Column(
-              children: [
-                // Temporizador de descanso prominente
-                if (_isResting)
-                  _buildRestTimerBanner(),
-                // Lista de ejercicios
-                Expanded(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    itemCount: routineExercises.length,
-                    itemBuilder: (context, index) {
-                      final routineExercise = routineExercises[index];
-                      final Exercise? exercise = exerciseProvider.getExerciseById(
-                        routineExercise.exerciseId,
-                      );
-
-                      if (exercise == null) {
-                        return ListTile(
-                          title: Text(
-                            'Ejercicio no encontrado (ID: ${routineExercise.exerciseId})',
+          : exerciseProvider.isLoading || !exerciseProvider.isInitialized
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: Icon(
+                            _autoModeActive
+                                ? Icons.stop_circle
+                                : Icons.play_arrow,
                           ),
-                          leading: const Icon(Icons.error_outline, color: Colors.red),
-                        );
-                      }
+                          label: Text(
+                            _autoModeActive
+                                ? 'Detener entrenamiento por tiempo'
+                                : 'Iniciar entrenamiento por tiempo',
+                          ),
+                          onPressed: _autoModeActive
+                              ? _stopAutoWorkout
+                              : _startAutoWorkout,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Temporizador de descanso o ejercicio prominente
+                    if (_isResting || _isExerciseTimer) _buildRestTimerBanner(),
+                    // Lista de ejercicios
+                    Expanded(
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        itemCount: routineExercises.length,
+                        itemBuilder: (context, index) {
+                          final routineExercise = routineExercises[index];
+                          final Exercise? exercise =
+                              exerciseProvider.getExerciseById(
+                            routineExercise.exerciseId,
+                          );
 
-                      return _buildExerciseCard(exercise, routineExercise, index);
-                    },
-                  ),
+                          if (exercise == null) {
+                            return ListTile(
+                              title: Text(
+                                'Ejercicio no encontrado (ID: ${routineExercise.exerciseId})',
+                              ),
+                              leading: const Icon(Icons.error_outline,
+                                  color: Colors.red),
+                            );
+                          }
+
+                          return _buildExerciseCard(
+                              exercise, routineExercise, index);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
         child: ElevatedButton.icon(
@@ -350,7 +613,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.info_outline, size: 20, color: Colors.grey[600]),
+                              Icon(Icons.info_outline,
+                                  size: 20, color: Colors.grey[600]),
                               const SizedBox(width: 8),
                               Text(
                                 'Cómo hacer este ejercicio',
@@ -388,7 +652,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               children: [
                 if (exercise.muscleGroup != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: colorScheme.secondaryContainer,
                       borderRadius: BorderRadius.circular(6),
@@ -420,6 +685,57 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 context,
               ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.timer,
+                  size: 18,
+                  color: Colors.grey[600],
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Tiempo de ejercicio:',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    _formatDuration(
+                      _exerciseDurationsSeconds[exerciseIndex] ?? 60,
+                    ),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: () {
+                    final current =
+                        _exerciseDurationsSeconds[exerciseIndex] ?? 60;
+                    _updateExerciseDuration(exerciseIndex, current - 30);
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: () {
+                    final current =
+                        _exerciseDurationsSeconds[exerciseIndex] ?? 60;
+                    _updateExerciseDuration(exerciseIndex, current + 30);
+                  },
+                ),
+              ],
+            ),
             if (routineExercise.restTime != null &&
                 routineExercise.restTime! > 0 &&
                 !isCurrentlyResting)
@@ -442,7 +758,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               ),
             const SizedBox(height: 16),
             if (isCurrentlyResting)
-              _buildTimerWidget(routineExercise.restTime!)
+              _buildTimerWidget(_timerTotalSeconds)
             else
               Wrap(
                 spacing: 12.0,
@@ -468,8 +784,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             : colorScheme.surface,
                         elevation: isCompleted ? 3 : 1,
                         side: BorderSide(
-                          color: isCompleted 
-                              ? colorScheme.primary 
+                          color: isCompleted
+                              ? colorScheme.primary
                               : colorScheme.outline.withValues(alpha: 0.5),
                           width: 1.5,
                         ),
@@ -540,7 +856,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   Widget _buildTimerWidget(int totalRestTime) {
-    final double progress = 1.0 - (_countdownTime / totalRestTime);
+    final safeTotal = totalRestTime > 0 ? totalRestTime : 1;
+    final double progress = 1.0 - (_countdownTime / safeTotal);
     return Column(
       children: [
         Row(
@@ -569,7 +886,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         ),
         const SizedBox(height: 12),
         TextButton(
-          onPressed: _cancelRestTimer,
+          onPressed: _skipRestTimer,
           child: const Text('Saltar Descanso'),
         ),
       ],
@@ -639,14 +956,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
                 // Intenta parsear como número entero
                 int? reps = int.tryParse(repsText);
-                
+
                 // Si no es número, podría ser formato como "15min" o "15m"
-                if (reps == null && (repsText.contains('min') || repsText.contains('m'))) {
-                  final numericPart = repsText.replaceAll(RegExp(r'[^0-9]'), '');
+                if (reps == null &&
+                    (repsText.contains('min') || repsText.contains('m'))) {
+                  final numericPart =
+                      repsText.replaceAll(RegExp(r'[^0-9]'), '');
                   reps = int.tryParse(numericPart);
                 }
 
-                  if (reps != null && reps > 0) {
+                if (reps != null && reps > 0) {
                   if (weightText.isNotEmpty && weight == null) {
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -726,7 +1045,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   Future<void> _finishWorkout() async {
     _timer?.cancel();
-    
+
     final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
@@ -804,13 +1123,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
     final achievementService = AchievementService();
     final streaksService = StreaksService();
-    
+
     achievementService.grantExperience(30);
     achievementService.updateProgress('first_workout', 1);
     achievementService.updateProgress('cum_train_25', 1, cumulative: true);
     achievementService.updateProgress('cum_train_100', 1, cumulative: true);
-    achievementService.updateProgress('cum_lift_50k', totalWeightLifted, cumulative: true);
-    
+    achievementService.updateProgress('cum_lift_50k', totalWeightLifted,
+        cumulative: true);
+
     // Update workout streak
     await streaksService.updateWorkoutStreak();
 
@@ -825,7 +1145,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   String _generateWorkoutInstructions(Exercise exercise) {
     final name = exercise.name.toLowerCase();
-    
+
     if (name.contains('flexion')) {
       return '''1. Boca abajo, manos bajo los hombros
 2. Cuerpo recto de cabeza a pies
@@ -836,7 +1156,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 2. Baja doblando rodillas y caderas
 3. Muslos paralelos al suelo
 4. Sube empujando con los talones''';
-    } else if (name.contains('plancha lateral') || name.contains('side plank')) {
+    } else if (name.contains('plancha lateral') ||
+        name.contains('side plank')) {
       return '''1. Apoya el codo bajo el hombro
 2. Eleva las caderas formando una línea recta
 3. Mantén abdomen y oblicuos contraídos

@@ -30,8 +30,9 @@ class ProfileReadView extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final profileImage =
-        user.profileImageBytes != null ? MemoryImage(user.profileImageBytes!) : null;
+    final profileImage = user.profileImageBytes != null
+        ? MemoryImage(user.profileImageBytes!)
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -40,7 +41,8 @@ class ProfileReadView extends StatelessWidget {
         Center(
           child: Consumer<AchievementService>(
             builder: (context, achievementService, child) {
-              final selectedFrame = achievementService.userProfile.selectedTitle;
+              final selectedFrame =
+                  achievementService.userProfile.selectedTitle;
               final frameAsset = getFrameForTitle(selectedFrame);
 
               return Stack(
@@ -65,7 +67,7 @@ class ProfileReadView extends StatelessWidget {
                         ),
                       ),
                     ),
-                  child!, 
+                  child!,
                 ],
               );
             },
@@ -129,7 +131,7 @@ class ProfileReadView extends StatelessWidget {
                     context,
                     PhosphorIcons.cake(PhosphorIconsStyle.duotone),
                     'Edad',
-                    '${user.age} años',
+                    '${user.effectiveAge} años',
                   ),
                 ),
                 SizedBox(

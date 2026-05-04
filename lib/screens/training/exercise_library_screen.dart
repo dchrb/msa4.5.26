@@ -15,6 +15,7 @@ class ExerciseLibraryScreen extends StatefulWidget {
 class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   String _searchQuery = '';
   String _selectedDifficulty = 'Todos';
+  String _selectedLocation = 'Todos';
   Set<String> _selectedMuscleGroups = {}; // Multi-selección de músculos
   final List<String> _difficultyLevels = [
     'Todos',
@@ -134,6 +135,11 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     }
   }
 
+  String _normalizeLocation(String? location) {
+    if (location == null || location.isEmpty) return 'home';
+    return location.toLowerCase();
+  }
+
   void _showFiltersModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -174,14 +180,15 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                     Text(
                       'Filtrar por Dificultad',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                     const SizedBox(height: 12),
                     GridView.builder(
                       physics: const NeverScrollableScrollPhysics(),
                       shrinkWrap: true,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         mainAxisSpacing: 12.0,
                         crossAxisSpacing: 12.0,
@@ -191,7 +198,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                       itemBuilder: (context, index) {
                         final level = _difficultyLevels[index];
                         final isSelected = _selectedDifficulty == level;
-                        final icon = _difficultyIcons[level] ?? Icons.fitness_center;
+                        final icon =
+                            _difficultyIcons[level] ?? Icons.fitness_center;
                         return _FilterButton(
                           label: level,
                           icon: icon,
@@ -210,14 +218,15 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                     Text(
                       'Filtrar por Grupo Muscular',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                     const SizedBox(height: 12),
                     GridView.builder(
                       physics: const NeverScrollableScrollPhysics(),
                       shrinkWrap: true,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         mainAxisSpacing: 12.0,
                         crossAxisSpacing: 12.0,
@@ -226,7 +235,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                       itemCount: sortedMuscles.length,
                       itemBuilder: (context, index) {
                         final muscle = sortedMuscles[index];
-                        final isSelected = _selectedMuscleGroups.contains(muscle);
+                        final isSelected =
+                            _selectedMuscleGroups.contains(muscle);
                         final icon = _getIconForMuscleGroup(muscle);
                         return _FilterButton(
                           label: muscle,
@@ -296,6 +306,29 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Todos'),
+                selected: _selectedLocation == 'Todos',
+                onSelected: (_) => setState(() => _selectedLocation = 'Todos'),
+              ),
+              ChoiceChip(
+                label: const Text('Casa'),
+                selected: _selectedLocation == 'Casa',
+                onSelected: (_) => setState(() => _selectedLocation = 'Casa'),
+              ),
+              ChoiceChip(
+                label: const Text('Gym'),
+                selected: _selectedLocation == 'Gym',
+                onSelected: (_) => setState(() => _selectedLocation = 'Gym'),
+              ),
+            ],
+          ),
+        ),
         Expanded(
           child: Consumer<ExerciseProvider>(
             builder: (context, provider, child) {
@@ -320,11 +353,21 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                       return exercise.difficulty == _selectedDifficulty;
                     }).toList();
 
-              // Aplicar filtro de grupos musculares si hay seleccionados
-              final exercisesAfterMuscleFilter = _selectedMuscleGroups.isEmpty
+              final exercisesAfterLocationFilter = _selectedLocation == 'Todos'
                   ? filteredExercises
                   : filteredExercises.where((exercise) {
-                      return _selectedMuscleGroups.contains(exercise.muscleGroup);
+                      final normalized = _normalizeLocation(exercise.location);
+                      return _selectedLocation == 'Casa'
+                          ? normalized == 'home'
+                          : normalized == 'gym';
+                    }).toList();
+
+              // Aplicar filtro de grupos musculares si hay seleccionados
+              final exercisesAfterMuscleFilter = _selectedMuscleGroups.isEmpty
+                  ? exercisesAfterLocationFilter
+                  : exercisesAfterLocationFilter.where((exercise) {
+                      return _selectedMuscleGroups
+                          .contains(exercise.muscleGroup);
                     }).toList();
 
               if (exercisesAfterMuscleFilter.isEmpty) {
@@ -379,11 +422,11 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                       children: exercisesInGroup.map((exercise) {
                         return ListTile(
                           isThreeLine: true,
-                            leading: exercise.imageUrl != null &&
-                                exercise.imageUrl!.isNotEmpty &&
-                                !exercise.imageUrl!
-                                  .toLowerCase()
-                                  .endsWith('.gif')
+                          leading: exercise.imageUrl != null &&
+                                  exercise.imageUrl!.isNotEmpty &&
+                                  !exercise.imageUrl!
+                                      .toLowerCase()
+                                      .endsWith('.gif')
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(8.0),
                                   child: exercise.imageUrl!.startsWith('http')
@@ -608,4 +651,3 @@ class _FilterButton extends StatelessWidget {
     );
   }
 }
-

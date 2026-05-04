@@ -26,7 +26,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
 
-enum ExportStatus { success, failure, webDownloadInitiated, cancelled, permissionDenied }
+enum ExportStatus {
+  success,
+  failure,
+  webDownloadInitiated,
+  cancelled,
+  permissionDenied
+}
 
 class BackupService {
   static final BackupService _instance = BackupService._internal();
@@ -62,7 +68,7 @@ class BackupService {
     if (!Hive.isBoxOpen(boxName)) {
       throw HiveError('La caja $boxName no está abierta');
     }
-    
+
     // Retornar caja tipada según el nombre
     switch (boxName) {
       case 'user_box':
@@ -188,7 +194,8 @@ class BackupService {
     'foods': (food) => (food as Food).toJson(),
     'water_logs': (log) => (log as WaterLog).toJson(),
     'food_logs': (log) => (log as FoodLog).toJson(),
-    'body_measurements': (measurement) => (measurement as BodyMeasurement).toJson(),
+    'body_measurements': (measurement) =>
+        (measurement as BodyMeasurement).toJson(),
     'daily_meal_plans': (plan) => (plan as DailyMealPlan).toJson(),
     'daily_plans': (plan) => plan,
     'favorite_recipes': (recipe) => (recipe as Recipe).toJson(),
@@ -265,7 +272,7 @@ class BackupService {
   Future<ExportStatus> exportBackup() async {
     try {
       if (kDebugMode) print('🔵 Iniciando exportación de respaldo...');
-      
+
       final Map<String, dynamic> backup = {
         'timestamp': DateTime.now().toIso8601String(),
         'version': '1.5.6',
@@ -277,13 +284,14 @@ class BackupService {
         try {
           // Verificar si la caja está abierta y obtenerla
           if (!Hive.isBoxOpen(boxName)) {
-            if (kDebugMode) print('⚠️ La caja $boxName no está abierta. Omitiendo...');
+            if (kDebugMode)
+              print('⚠️ La caja $boxName no está abierta. Omitiendo...');
             continue;
           }
-          
+
           final box = _getOpenBox(boxName);
           final Map<String, dynamic> boxData = {};
-          
+
           final serializer = _serializers[boxName];
 
           for (final key in box.keys) {
@@ -295,18 +303,20 @@ class BackupService {
               boxData[key.toString()] = value;
             }
           }
-          
+
           if (boxName == 'user_box' && kDebugMode) {
             print('📦 Exportando user_box: ${boxData.length} usuarios');
             print('👥 IDs de usuarios: ${boxData.keys.join(", ")}');
           }
-          
+
           if (boxName == 'daily_tasks' && kDebugMode && boxData.isNotEmpty) {
             print('📦 Exportando daily_tasks: ${boxData.length} tareas');
             // Mostrar detalles de tareas repetidas
             int repeatedCount = 0;
             for (final task in boxData.values) {
-              if (task is Map && task['repeatType'] != null && task['repeatType'].contains('weekly')) {
+              if (task is Map &&
+                  task['repeatType'] != null &&
+                  task['repeatType'].contains('weekly')) {
                 repeatedCount++;
               }
             }
@@ -314,11 +324,11 @@ class BackupService {
               print('  → ${repeatedCount} tareas repetidas semanales');
             }
           }
-          
+
           if (boxName == 'daily_tasks' && kDebugMode && boxData.isEmpty) {
             print('⚠️ daily_tasks VACÍA (sin tareas para respaldar)');
           }
-          
+
           if (boxName == 'settings' && kDebugMode) {
             print('📦 Exportando settings: ${boxData.length} configuraciones');
             // Contar metas mensuales
@@ -341,18 +351,21 @@ class BackupService {
               print('  → ${plans.length} días con plan');
             }
           }
-          
+
           if (boxName == 'profile_data' && kDebugMode) {
-            print('🏆 Exportando profile_data (logros): ${boxData.length} registros');
+            print(
+                '🏆 Exportando profile_data (logros): ${boxData.length} registros');
             final userProfile = boxData['userProfile'];
             if (userProfile is Map) {
               print('  → XP: ${userProfile['experiencePoints']}');
               print('  → Nivel: ${userProfile['level']}');
-              print('  → Logros desbloqueados: ${(userProfile['unlockedAchievements'] as Map?)?.length ?? 0}');
-              print('  → Progreso de logros: ${(userProfile['achievementProgress'] as Map?)?.length ?? 0}');
+              print(
+                  '  → Logros desbloqueados: ${(userProfile['unlockedAchievements'] as Map?)?.length ?? 0}');
+              print(
+                  '  → Progreso de logros: ${(userProfile['achievementProgress'] as Map?)?.length ?? 0}');
             }
           }
-          
+
           backup['data'][boxName] = boxData;
         } catch (e) {
           if (kDebugMode) {
@@ -370,19 +383,22 @@ class BackupService {
 
       if (kDebugMode) {
         print('🔐 Preferencias a respaldar: ${prefsMap.keys.toList()}');
-        
+
         // Mostrar rachas
-        final streakKeys = prefsMap.keys.where((k) => k.startsWith('streak_')).toList();
+        final streakKeys =
+            prefsMap.keys.where((k) => k.startsWith('streak_')).toList();
         if (streakKeys.isNotEmpty) {
           print('⚡ Rachas a respaldar: ${streakKeys.length}');
           for (final key in streakKeys) {
             print('  → $key: ${prefsMap[key]}');
           }
         }
-        
+
         // Mostrar temas
-        if (prefsMap.containsKey('theme_mode')) print('  → theme_mode: ${prefsMap['theme_mode']}');
-        if (prefsMap.containsKey('seed_color')) print('  → seed_color: ${prefsMap['seed_color']}');
+        if (prefsMap.containsKey('theme_mode'))
+          print('  → theme_mode: ${prefsMap['theme_mode']}');
+        if (prefsMap.containsKey('seed_color'))
+          print('  → seed_color: ${prefsMap['seed_color']}');
       }
 
       final jsonString = const JsonEncoder.withIndent('  ').convert(backup);
@@ -396,7 +412,8 @@ class BackupService {
         html.AnchorElement(href: url)
           ..setAttribute("download", '$fileName.json')
           ..click();
-        Future.delayed(const Duration(milliseconds: 100), () => html.Url.revokeObjectUrl(url));
+        Future.delayed(const Duration(milliseconds: 100),
+            () => html.Url.revokeObjectUrl(url));
         return ExportStatus.webDownloadInitiated;
       } else {
         final directory = await getTemporaryDirectory();
@@ -409,7 +426,8 @@ class BackupService {
         await Share.shareXFiles(
           [xfile],
           subject: 'FitFlow Backup',
-          text: 'Here is your FitFlow data backup from ${DateTime.now().toLocal()}.',
+          text:
+              'Here is your FitFlow data backup from ${DateTime.now().toLocal()}.',
         );
 
         return ExportStatus.success;
@@ -424,10 +442,11 @@ class BackupService {
 
   Future<List<User>?> importBackup() async {
     if (kDebugMode) print('🔵 Iniciando importación de respaldo...');
-    
+
     FilePickerResult? result;
     try {
-      result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
+      result = await FilePicker.platform
+          .pickFiles(type: FileType.custom, allowedExtensions: ['json']);
     } catch (e) {
       if (kDebugMode) {
         print("❌ Error al seleccionar archivo: $e");
@@ -472,7 +491,9 @@ class BackupService {
       await prefs.clear();
       if (kDebugMode) print('🧹 Preferencias limpiadas');
 
-      if (kDebugMode) print('🧹 Limpiando cajas existentes (sin cerrarlas) para evitar conflictos...');
+      if (kDebugMode)
+        print(
+            '🧹 Limpiando cajas existentes (sin cerrarlas) para evitar conflictos...');
       for (final boxName in _boxNames) {
         try {
           if (Hive.isBoxOpen(boxName)) {
@@ -484,26 +505,55 @@ class BackupService {
         }
       }
       if (kDebugMode) print('✅ Cajas limpiadas');
-      
+
       final prefsData = backup['preferences'] as Map<String, dynamic>? ?? {};
-      if (kDebugMode) print('🔐 Restaurando ${prefsData.length} preferencias...');
-      
+      if (kDebugMode)
+        print('🔐 Restaurando ${prefsData.length} preferencias...');
+
       // Contar rachas
-      final streakKeys = prefsData.keys.where((k) => k.startsWith('streak_')).toList();
+      final streakKeys =
+          prefsData.keys.where((k) => k.startsWith('streak_')).toList();
       if (kDebugMode && streakKeys.isNotEmpty) {
         print('⚡ Restaurando ${streakKeys.length} rachas...');
       }
-      
+
+      int? _coerceIntValue(dynamic value) {
+        if (value is int) return value;
+        if (value is double) return value.toInt();
+        if (value is String) {
+          final trimmed = value.trim();
+          if (trimmed.startsWith('0x')) {
+            return int.tryParse(trimmed.substring(2), radix: 16);
+          }
+          return int.tryParse(trimmed);
+        }
+        return null;
+      }
+
       for (final entry in prefsData.entries) {
         final key = entry.key;
         final value = entry.value;
         try {
-          if (value is bool) await prefs.setBool(key, value);
-          else if (value is int) await prefs.setInt(key, value);
-          else if (value is double) await prefs.setDouble(key, value);
-          else if (value is String) await prefs.setString(key, value);
-          else if (value is List) await prefs.setStringList(key, value.cast<String>());
-          
+          if (key == 'theme_mode' || key == 'seed_color') {
+            final intValue = _coerceIntValue(value);
+            if (intValue != null) {
+              await prefs.setInt(key, intValue);
+              if (kDebugMode)
+                print('  ✓ Restaurada preferencia: $key = $intValue');
+              continue;
+            }
+          }
+          if (value is bool)
+            await prefs.setBool(key, value);
+          else if (value is int)
+            await prefs.setInt(key, value);
+          else if (value is double)
+            await prefs.setDouble(key, value);
+          else if (value is String)
+            await prefs.setString(key, value);
+          else if (value is List)
+            await prefs.setStringList(key, value.cast<String>());
+
           if (kDebugMode) {
             if (key.startsWith('streak_')) {
               print('  ✓ Restaurada racha: $key = $value');
@@ -519,7 +569,7 @@ class BackupService {
 
       if (kDebugMode) print('📦 Restaurando cajas...');
       final Map<String, dynamic> data = backup['data'];
-      
+
       for (final boxName in _boxNames) {
         if (!_boxNames.contains(boxName)) continue;
         try {
@@ -528,21 +578,24 @@ class BackupService {
             try {
               await _ensureBoxOpen(boxName);
             } catch (e) {
-              if (kDebugMode) print('⚠️ La caja $boxName no está abierta. Omitiendo... ($e)');
+              if (kDebugMode)
+                print('⚠️ La caja $boxName no está abierta. Omitiendo... ($e)');
               continue;
             }
           }
-          
+
           final box = _getOpenBox(boxName);
-          
+
           final boxData = data[boxName];
           if (boxData is! Map<String, dynamic>) {
-            if (kDebugMode) print('⚠️ $boxName: no hay datos o formato inválido');
+            if (kDebugMode)
+              print('⚠️ $boxName: no hay datos o formato inválido');
             continue;
           }
-          
-          if (kDebugMode) print('📦 Restaurando $boxName: ${boxData.length} registros');
-          
+
+          if (kDebugMode)
+            print('📦 Restaurando $boxName: ${boxData.length} registros');
+
           int successCount = 0;
           final List<Map<String, dynamic>> failedEntries = [];
           for (final entry in boxData.entries) {
@@ -557,23 +610,36 @@ class BackupService {
                 if (boxName == 'daily_meal_plans' && kDebugMode) {
                   print('  ✓ Plan de comida guardado: ${entry.key}');
                 }
-                if (boxName == 'profile_data' && entry.key == 'userProfile' && kDebugMode) {
+                if (boxName == 'profile_data' &&
+                    entry.key == 'userProfile' &&
+                    kDebugMode) {
                   final profile = entry.value as Map?;
                   if (profile != null) {
                     print('  🏆 Perfil de logros restaurado:');
                     print('    → XP: ${profile['experiencePoints']}');
                     print('    → Nivel: ${profile['level']}');
-                    print('    → Logros desbloqueados: ${(profile['unlockedAchievements'] as Map?)?.length ?? 0}');
-                    print('    → Progreso de logros: ${(profile['achievementProgress'] as Map?)?.length ?? 0}');
+                    print(
+                        '    → Logros desbloqueados: ${(profile['unlockedAchievements'] as Map?)?.length ?? 0}');
+                    print(
+                        '    → Progreso de logros: ${(profile['achievementProgress'] as Map?)?.length ?? 0}');
                   }
                 }
               } else {
-                if (kDebugMode) print('⚠️ Objeto nulo en $boxName para clave "${entry.key}". Valor original: ${entry.value}');                try {
-                  failedEntries.add({'key': entry.key.toString(), 'value': entry.value, 'error': 'null_object'});
-                } catch (_) {}              }
+                if (kDebugMode)
+                  print(
+                      '⚠️ Objeto nulo en $boxName para clave "${entry.key}". Valor original: ${entry.value}');
+                try {
+                  failedEntries.add({
+                    'key': entry.key.toString(),
+                    'value': entry.value,
+                    'error': 'null_object'
+                  });
+                } catch (_) {}
+              }
             } catch (e) {
               if (kDebugMode) {
-                print('❌ Error restaurando registro "${entry.key}" en "$boxName": $e');
+                print(
+                    '❌ Error restaurando registro "${entry.key}" en "$boxName": $e');
                 print('   Valor intentado: ${entry.value}');
               }
               // Intentar guardar como valor genérico si falló la deserialización
@@ -582,16 +648,22 @@ class BackupService {
                 successCount++;
                 if (kDebugMode) print('   ✓ Guardado como valor genérico');
               } catch (e2) {
-                if (kDebugMode) print('   ❌ También falló guardar como genérico: $e2');
+                if (kDebugMode)
+                  print('   ❌ También falló guardar como genérico: $e2');
                 try {
-                  failedEntries.add({'key': entry.key.toString(), 'value': entry.value, 'error': e.toString()});
+                  failedEntries.add({
+                    'key': entry.key.toString(),
+                    'value': entry.value,
+                    'error': e.toString()
+                  });
                 } catch (_) {}
               }
             }
           }
-          
+
           if (kDebugMode) {
-            print('✅ $boxName restaurada: $successCount/${boxData.length} registros');
+            print(
+                '✅ $boxName restaurada: $successCount/${boxData.length} registros');
             if (boxName == 'user_box') {
               print('   Total usuarios en Hive: ${box.length}');
             }
@@ -608,45 +680,116 @@ class BackupService {
                 }
               }
               if (monthlyGoalCount > 0) {
-                print('   🎯 Total metas mensuales restauradas: $monthlyGoalCount');
+                print(
+                    '   🎯 Total metas mensuales restauradas: $monthlyGoalCount');
               }
             }
             if (failedEntries.isNotEmpty) {
               try {
                 final directory = await getTemporaryDirectory();
-                final errorFilePath = '${directory.path}/fitflow_restore_errors_${boxName}_${DateTime.now().toIso8601String().replaceAll(':','-')}.json';
+                final errorFilePath =
+                    '${directory.path}/fitflow_restore_errors_${boxName}_${DateTime.now().toIso8601String().replaceAll(':', '-')}.json';
                 final errorFile = File(errorFilePath);
-                await errorFile.writeAsString(const JsonEncoder.withIndent('  ').convert({'box': boxName, 'failed': failedEntries}));
-                print('⚠️ Se encontraron registros que no se pudieron restaurar para $boxName. Archivo de diagnóstico: $errorFilePath');
+                await errorFile.writeAsString(const JsonEncoder.withIndent('  ')
+                    .convert({'box': boxName, 'failed': failedEntries}));
+                print(
+                    '⚠️ Se encontraron registros que no se pudieron restaurar para $boxName. Archivo de diagnóstico: $errorFilePath');
               } catch (e) {
-                print('⚠️ No se pudo escribir archivo de diagnóstico para $boxName: $e');
+                print(
+                    '⚠️ No se pudo escribir archivo de diagnóstico para $boxName: $e');
               }
             }
           }
         } catch (e) {
-          if (kDebugMode) print('❌ Error crítico restaurando la caja "$boxName": $e');
+          if (kDebugMode)
+            print('❌ Error crítico restaurando la caja "$boxName": $e');
         }
       }
 
       final List<User> importedUsers = [];
       final userBoxData = data['user_box'] as Map<String, dynamic>?;
       if (kDebugMode) print('📦 userBoxData keys: ${userBoxData?.keys}');
-      
+
       if (userBoxData != null) {
         for (final userJson in userBoxData.values) {
           try {
             final user = _fromJson('user_box', userJson);
-            if (kDebugMode) print('👤 Usuario procesado: ${user is User ? user.name : "null"}');
+            if (kDebugMode)
+              print(
+                  '👤 Usuario procesado: ${user is User ? user.name : "null"}');
             if (user is User && !user.isGuest) importedUsers.add(user);
           } catch (e) {
-            if (kDebugMode) print('Error converting user from JSON during import: $e');
+            if (kDebugMode)
+              print('Error converting user from JSON during import: $e');
           }
         }
       }
-      
-      if (kDebugMode) print('✅ Total usuarios importados: ${importedUsers.length}');
-      return importedUsers;
 
+      // IMPORTANTE: Reconectar las rutinas con sus ejercicios después de restaurar
+      if (Hive.isBoxOpen('routines') && Hive.isBoxOpen('routine_exercises')) {
+        try {
+          final routinesBox = Hive.box<Routine>('routines');
+          final routineExercisesBox =
+              Hive.box<RoutineExercise>('routine_exercises');
+          final routinesData = data['routines'] as Map<String, dynamic>?;
+
+          if (kDebugMode)
+            print('🔗 Reconectando rutinas con sus ejercicios...');
+
+          int reconnectedCount = 0;
+          if (routinesData != null) {
+            for (final entry in routinesData.entries) {
+              final routineId = entry.key;
+              final routineJson = entry.value as Map<String, dynamic>;
+              final routine = routinesBox.get(routineId);
+              if (routine == null) continue;
+              if (!(routine.exercises?.isEmpty ?? true)) continue;
+
+              final exercisesJson = routineJson['exercises'];
+              if (exercisesJson is! List) continue;
+
+              final hiveList = HiveList<RoutineExercise>(routineExercisesBox);
+              for (final exerciseJson in exercisesJson) {
+                if (exerciseJson is! Map<String, dynamic>) continue;
+                final candidate = RoutineExercise.fromJson(exerciseJson);
+
+                final existing = routineExercisesBox.values.firstWhere(
+                  (re) =>
+                      re.exerciseId == candidate.exerciseId &&
+                      re.sets == candidate.sets &&
+                      re.reps == candidate.reps &&
+                      re.weight == candidate.weight &&
+                      re.restTime == candidate.restTime,
+                  orElse: () => candidate,
+                );
+
+                if (!existing.isInBox) {
+                  await routineExercisesBox.add(existing);
+                }
+                hiveList.add(existing);
+              }
+
+              routine.exercises = hiveList;
+              await routine.save();
+              reconnectedCount++;
+              if (kDebugMode) {
+                print(
+                    '  ✓ Rutina "${routine.name}" reconectada con ${hiveList.length} ejercicios');
+              }
+            }
+          }
+
+          if (kDebugMode)
+            print(
+                '✅ ${reconnectedCount} rutina(s) reconectada(s) con sus ejercicios');
+        } catch (e) {
+          if (kDebugMode) print('⚠️ Error al reconectar rutinas: $e');
+        }
+      }
+
+      if (kDebugMode)
+        print('✅ Total usuarios importados: ${importedUsers.length}');
+      return importedUsers;
     } catch (e) {
       if (kDebugMode) print('Error decoding or processing the JSON file: $e');
       return null;

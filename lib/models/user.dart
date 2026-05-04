@@ -68,19 +68,24 @@ class User extends HiveObject {
   bool? showProfileFrame; // Puede ser nulo para retrocompatibilidad
 
   @HiveField(20)
-  String? goal; // Objetivo del usuario (Pérdida de peso, Ganancia muscular, etc.)
+  String?
+      goal; // Objetivo del usuario (Pérdida de peso, Ganancia muscular, etc.)
 
   @HiveField(21)
   String? dietaryPreferences; // Preferencias dietéticas (Vegano, Keto, etc.)
 
   @HiveField(22)
-  List<String> favoriteRawFoods; // Alimentos que le encantan (pollo, salmón, etc.)
+  List<String>
+      favoriteRawFoods; // Alimentos que le encantan (pollo, salmón, etc.)
 
   @HiveField(23)
   List<String> dislikedFoods; // Alimentos que no le gustan
 
   @HiveField(24)
   List<String> allergens; // Alergias/Intolerancias
+
+  @HiveField(25)
+  DateTime? birthDate;
 
   User({
     required this.id,
@@ -108,10 +113,27 @@ class User extends HiveObject {
     List<String>? favoriteRawFoods,
     List<String>? dislikedFoods,
     List<String>? allergens,
-  }) : favoriteRecipes = favoriteRecipes ?? [],
-       favoriteRawFoods = favoriteRawFoods ?? [],
-       dislikedFoods = dislikedFoods ?? [],
-       allergens = allergens ?? [];
+    this.birthDate,
+  })  : favoriteRecipes = favoriteRecipes ?? [],
+        favoriteRawFoods = favoriteRawFoods ?? [],
+        dislikedFoods = dislikedFoods ?? [],
+        allergens = allergens ?? [];
+
+  int get effectiveAge {
+    if (birthDate == null) return age;
+    return _calculateAgeFromBirthDate(birthDate!);
+  }
+
+  int _calculateAgeFromBirthDate(DateTime date) {
+    final now = DateTime.now();
+    var years = now.year - date.year;
+    final hasHadBirthdayThisYear = (now.month > date.month) ||
+        (now.month == date.month && now.day >= date.day);
+    if (!hasHadBirthdayThisYear) {
+      years -= 1;
+    }
+    return years < 0 ? 0 : years;
+  }
 
   User copyWith({
     String? id,
@@ -139,6 +161,7 @@ class User extends HiveObject {
     List<String>? favoriteRawFoods,
     List<String>? dislikedFoods,
     List<String>? allergens,
+    DateTime? birthDate,
   }) {
     return User(
       id: id ?? this.id,
@@ -166,6 +189,7 @@ class User extends HiveObject {
       favoriteRawFoods: favoriteRawFoods ?? this.favoriteRawFoods,
       dislikedFoods: dislikedFoods ?? this.dislikedFoods,
       allergens: allergens ?? this.allergens,
+      birthDate: birthDate ?? this.birthDate,
     );
   }
 
@@ -196,6 +220,7 @@ class User extends HiveObject {
         'favoriteRawFoods': favoriteRawFoods,
         'dislikedFoods': dislikedFoods,
         'allergens': allergens,
+        'birthDate': birthDate?.toIso8601String(),
       };
 
   factory User.fromJson(Map<String, dynamic> json) => User(
@@ -218,7 +243,8 @@ class User extends HiveObject {
         dietPlan: json['dietPlan'] ?? 'Mantener', // FIX
         waterGoal: json['waterGoal']?.toDouble(),
         favoriteRecipes: json['favoriteRecipes'] != null
-            ? List<Recipe>.from(json['favoriteRecipes'].map((x) => Recipe.fromJson(x)))
+            ? List<Recipe>.from(
+                json['favoriteRecipes'].map((x) => Recipe.fromJson(x)))
             : [],
         initialWeight: json['initialWeight']?.toDouble(),
         level: json['level'],
@@ -231,6 +257,11 @@ class User extends HiveObject {
         dislikedFoods: json['dislikedFoods'] != null
             ? List<String>.from(json['dislikedFoods'])
             : [],
-        allergens: json['allergens'] != null ? List<String>.from(json['allergens']) : [],
+        allergens: json['allergens'] != null
+            ? List<String>.from(json['allergens'])
+            : [],
+        birthDate: json['birthDate'] != null
+            ? DateTime.tryParse(json['birthDate'])
+            : null,
       );
 }

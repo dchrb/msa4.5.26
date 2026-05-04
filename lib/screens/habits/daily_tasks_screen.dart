@@ -6,6 +6,7 @@ import 'package:myapp/models/daily_task.dart';
 import 'package:myapp/services/achievement_service.dart';
 import 'package:myapp/services/streaks_service.dart';
 import 'package:myapp/services/time_format_service.dart';
+import 'package:myapp/services/foreground_reminder_service.dart';
 import 'package:myapp/widgets/empty_state_widget.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:myapp/widgets/sub_tab_bar.dart';
@@ -33,6 +34,9 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
   DateTime? _repeatStartDate;
   DateTime? _repeatEndDate;
   TaskTimeSlot _selectedTimeSlot = TaskTimeSlot.anytime;
+  late DateTime _focusedDay;
+  late DateTime _selectedDay;
+  CalendarFormat _calendarFormat = CalendarFormat.week;
 
   final List<Map<String, dynamic>> _taskTemplates = const [
     {
@@ -56,11 +60,6 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
       'slot': TaskTimeSlot.night,
     },
   ];
-
-  // Para el calendario
-  late DateTime _focusedDay;
-  late DateTime _selectedDay;
-  CalendarFormat _calendarFormat = CalendarFormat.week;
 
   @override
   void initState() {
@@ -88,7 +87,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     }
   }
 
-  void _addTask() {
+  Future<void> _addTask() async {
     if (_taskController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor ingresa una tarea')),
@@ -105,11 +104,17 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
       startDate: _repeatStartDate,
       endDate: _repeatEndDate,
       timeSlot: _selectedTimeSlot,
+      timeMinutes: null,
     );
 
     print('📝 Guardando tarea: ${task.title} (tipo: ${task.repeatType})');
     tasksBox.add(task.toMap());
     print('✅ Tarea guardada en Hive. Total tareas: ${tasksBox.length}');
+
+    final isRunning = await ForegroundReminderService.isRunning();
+    if (!isRunning) {
+      await ForegroundReminderService.start();
+    }
 
     _taskController.clear();
     _descriptionController.clear();
@@ -119,7 +124,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     );
   }
 
-  void _updateTask(int index) {
+  Future<void> _updateTask(int index) async {
     if (_taskController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor ingresa una tarea')),
@@ -139,10 +144,16 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     task.startDate = _repeatStartDate;
     task.endDate = _repeatEndDate;
     task.timeSlot = _selectedTimeSlot;
+    task.timeMinutes = null;
 
     print('📝 Actualizando tarea: ${task.title} (tipo: ${task.repeatType})');
     tasksBox.putAt(index, task.toMap());
     print('✅ Tarea actualizada en Hive');
+
+    final isRunning = await ForegroundReminderService.isRunning();
+    if (!isRunning) {
+      await ForegroundReminderService.start();
+    }
 
     _taskController.clear();
     _descriptionController.clear();
@@ -269,7 +280,62 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     setState(() {}); // Forzar rebuild para reflejar cambios inmediatamente
   }
 
-  void _deleteTask(int index) {
+  void _deleteTask(int index, {DateTime? dayContext}) {
+    final taskData = tasksBox.getAt(index) as Map;
+    final task = DailyTask.fromMap(taskData);
+    final isRepeatingTask = task.repeatType == TaskRepeatType.weekly;
+
+    // Para tareas repetidas, ofrecer opción de eliminar solo un día o completa
+    if (isRepeatingTask && dayContext != null) {
+      final dayLabel = DateFormat('dd/MM/yyyy').format(dayContext);
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Eliminar tarea repetida'),
+          content: Text(
+            'Esta tarea se repite semanalmente. ¿Qué deseas hacer?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                task.markUncompletedOnDay(dayContext);
+                tasksBox.putAt(index, task.toMap());
+                Navigator.pop(context);
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text('🗓️ Completado del $dayLabel eliminado')),
+                );
+              },
+              child: const Text('Solo este día'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                tasksBox.deleteAt(index);
+                Navigator.pop(context);
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text('❌ Tarea eliminada completamente')),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red[400],
+              ),
+              child: const Text('Eliminar completamente',
+                  style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Para tareas únicas o sin contexto de día, confirmar eliminación directa
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -299,11 +365,63 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     );
   }
 
-  void _editTask(int index) {
+  void _editTask(int index, {DateTime? dayContext}) {
     final taskData = tasksBox.getAt(index) as Map;
     final task = DailyTask.fromMap(taskData);
 
-    // Cargar datos en los controladores
+    // Si es una tarea repetida, preguntar qué hacer
+    if (task.repeatType == TaskRepeatType.weekly && dayContext != null) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Editar tarea repetida'),
+          content: const Text(
+            'Esta tarea se repite semanalmente. Las tareas repetidas no se pueden editar para un día específico.\n\nPuedes:\n• Editar la tarea completa (afecta todos los días)\n• Crear una nueva tarea única para este día',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                // Crear tarea nueva para este día
+                _taskController.text = task.title;
+                _descriptionController.text = task.description;
+                _selectedRepeatType = TaskRepeatType.once;
+                _selectedDays = [];
+                _selectedDueDate = dayContext;
+                _repeatStartDate = null;
+                _repeatEndDate = null;
+                _selectedTimeSlot = task.timeSlot;
+                _showTaskDialog('Nueva tarea', null);
+              },
+              child: const Text('Nueva tarea para hoy'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                // Editar la tarea completa
+                _taskController.text = task.title;
+                _descriptionController.text = task.description;
+                _selectedRepeatType = task.repeatType;
+                _selectedDays = List.from(task.repeatDays);
+                _selectedDueDate = task.dueDate;
+                _repeatStartDate = task.startDate;
+                _repeatEndDate = task.endDate;
+                _selectedTimeSlot = task.timeSlot;
+                _showEditTaskDialog(index, task);
+              },
+              child: const Text('Editar tarea completa'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Para tareas únicas o sin contexto, editar directamente
     _taskController.text = task.title;
     _descriptionController.text = task.description;
     _selectedRepeatType = task.repeatType;
@@ -551,51 +669,111 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8, top: 8),
-          child: Text(
-            DailyTask.getTimeSlotLabel(slot),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+        if (slot != TaskTimeSlot.anytime)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, top: 8),
+            child: Text(
+              DailyTask.getTimeSlotLabel(slot),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
           ),
-        ),
         ...tasks.map((task) {
           final taskData = task['data'] as Map;
           final taskIndex = task['index'] as int;
           final dailyTask = DailyTask.fromMap(taskData);
 
+          final theme = Theme.of(context);
+          final accent = theme.colorScheme.primary;
+
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: Checkbox(
-                value: false,
-                onChanged: (_) => _toggleTask(taskIndex),
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border(
+                  left: BorderSide(color: accent, width: 4),
+                ),
               ),
-              title: Text(dailyTask.title),
-              subtitle: dailyTask.description.isNotEmpty
-                  ? Text(
-                      dailyTask.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                  : null,
-              trailing: SizedBox(
-                width: 100,
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => _editTask(taskIndex),
-                      color: Colors.blue[400],
-                      tooltip: 'Editar',
+                    Checkbox(
+                      value: false,
+                      activeColor: accent,
+                      onChanged: (_) => _toggleTask(taskIndex),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _deleteTask(taskIndex),
-                      color: Colors.red[400],
-                      tooltip: 'Eliminar',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  dailyTask.title,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              _buildStatusChip(
+                                label: 'Pendiente',
+                                color: accent,
+                              ),
+                            ],
+                          ),
+                          if (dailyTask.timeSlot != TaskTimeSlot.anytime)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: _buildSlotChip(
+                                DailyTask.getTimeSlotLabel(dailyTask.timeSlot),
+                                theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          if (dailyTask.description.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                dailyTask.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface
+                                      .withOpacity(0.7),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () =>
+                              _editTask(taskIndex, dayContext: DateTime.now()),
+                          color: Colors.blue[400],
+                          tooltip: 'Editar',
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _deleteTask(taskIndex,
+                              dayContext: DateTime.now()),
+                          color: Colors.red[400],
+                          tooltip: 'Eliminar',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -605,6 +783,42 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
         }),
         const SizedBox(height: 8),
       ],
+    );
+  }
+
+  Widget _buildStatusChip({required String label, required Color color}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSlotChip(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: color.withOpacity(0.7),
+        ),
+      ),
     );
   }
 
@@ -618,13 +832,17 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
         // Mostrar meta mensual al inicio
         final now = DateTime.now();
         final settingsBox = Hive.box('settings');
-        final currentMonthGoalKey = 'monthly_tasks_goal_${now.year}_${now.month}';
-        final monthlyGoal = settingsBox.get(currentMonthGoalKey, defaultValue: 20) as int;
+        final currentMonthGoalKey =
+            'monthly_tasks_goal_${now.year}_${now.month}';
+        final monthlyGoal =
+            settingsBox.get(currentMonthGoalKey, defaultValue: 20) as int;
         final totalCompletedThisMonth = _countTotalCompletedTasks();
-        final goalProgress = monthlyGoal > 0 ? (totalCompletedThisMonth / monthlyGoal).clamp(0.0, 1.0) : 0.0;
+        final goalProgress = monthlyGoal > 0
+            ? (totalCompletedThisMonth / monthlyGoal).clamp(0.0, 1.0)
+            : 0.0;
 
         final widgets = <Widget>[];
-        
+
         // Agregar meta mensual al inicio
         widgets.add(
           Card(
@@ -637,8 +855,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                   Text(
                     'Meta mensual - ${DateFormat('MMMM', 'es_ES').format(now)}',
                     style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -662,8 +880,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                     child: LinearProgressIndicator(
                       minHeight: 8,
                       value: goalProgress,
-                      backgroundColor: theme.colorScheme
-                          .surfaceContainerHighest
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest
                           .withAlpha(100),
                       valueColor:
                           AlwaysStoppedAnimation(theme.colorScheme.primary),
@@ -682,14 +899,15 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
 
         if (completedByDate.isEmpty) {
           return ListView(
-            children: widgets + [
-              EmptyStateWidget(
-                icon: Icons.history,
-                title: 'Sin tareas completadas',
-                subtitle: 'Tus tareas completadas aparecerán aquí',
-                iconColor: Colors.blue[400],
-              ),
-            ],
+            children: widgets +
+                [
+                  EmptyStateWidget(
+                    icon: Icons.history,
+                    title: 'Sin tareas completadas',
+                    subtitle: 'Tus tareas completadas aparecerán aquí',
+                    iconColor: Colors.blue[400],
+                  ),
+                ],
           );
         }
 
@@ -712,10 +930,17 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
             if (index == 0) {
               return widgets[0];
             }
-            
+
             final dateIndex = index - 1;
             final dateKey = sortedDates[dateIndex];
             final tasksForDate = completedByDate[dateKey]!;
+            DateTime? dateContext;
+            try {
+              if (dateKey != 'Sin fecha') {
+                final parsed = DateFormat('dd/MM/yyyy').parse(dateKey);
+                dateContext = DateTime(parsed.year, parsed.month, parsed.day);
+              }
+            } catch (_) {}
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,8 +950,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                   child: Text(
                     dateKey,
                     style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 ...tasksForDate.map((task) {
@@ -762,49 +987,103 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                     }
                   }
 
+                  final accent = _completedAccentColor(
+                    theme,
+                    dailyTask.id,
+                  );
+
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: Checkbox(
-                        value: true,
-                        onChanged: (_) => _toggleTask(taskIndex),
-                      ),
-                      title: Text(
-                        dailyTask.title,
-                        style: const TextStyle(
-                          decoration: TextDecoration.lineThrough,
-                          color: Colors.grey,
+                    elevation: 1,
+                    color: theme.colorScheme.surfaceContainerHighest
+                        .withOpacity(0.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border(
+                          left: BorderSide(color: accent, width: 4),
                         ),
                       ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (dailyTask.timeSlot != TaskTimeSlot.anytime)
-                            Text(
-                              DailyTask.getTimeSlotLabel(dailyTask.timeSlot),
-                              style: TextStyle(
-                                decoration: TextDecoration.lineThrough,
-                                color: Colors.grey[500],
-                                fontSize: 12,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Checkbox(
+                              value: true,
+                              activeColor: accent,
+                              onChanged: (_) => _toggleTask(taskIndex),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          dailyTask.title,
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                            color: theme.colorScheme.onSurface
+                                                .withOpacity(0.6),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      _buildStatusChip(
+                                        label: 'Completada',
+                                        color: accent,
+                                      ),
+                                    ],
+                                  ),
+                                  if (dailyTask.timeSlot !=
+                                      TaskTimeSlot.anytime)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: _buildSlotChip(
+                                        DailyTask.getTimeSlotLabel(
+                                            dailyTask.timeSlot),
+                                        theme.colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  if (dailyTask.description.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(
+                                        dailyTask.description,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          decoration:
+                                              TextDecoration.lineThrough,
+                                          color: theme.colorScheme.onSurface
+                                              .withOpacity(0.5),
+                                        ),
+                                      ),
+                                    ),
+                                  if (completedTimes.isNotEmpty)
+                                    ..._buildCompletionTimes(completedTimes),
+                                ],
                               ),
                             ),
-                          if (dailyTask.description.isNotEmpty)
-                            Text(dailyTask.description,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  decoration: TextDecoration.lineThrough,
-                                  color: Colors.grey[400],
-                                )),
-                          if (completedTimes.isNotEmpty)
-                            ..._buildCompletionTimes(completedTimes),
-                        ],
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _deleteTask(taskIndex),
-                        color: Colors.red[400],
-                        tooltip: 'Eliminar',
+                            const SizedBox(width: 4),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _deleteTask(taskIndex,
+                                  dayContext: dateContext),
+                              color: Colors.red[400],
+                              tooltip: 'Eliminar',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -818,8 +1097,26 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     );
   }
 
+  Color _completedAccentColor(ThemeData theme, String seed) {
+    final palette = <Color>[
+      Colors.teal.shade400,
+      Colors.indigo.shade400,
+      Colors.pink.shade300,
+      Colors.deepOrange.shade400,
+      Colors.green.shade400,
+      Colors.cyan.shade400,
+    ];
+
+    final index = seed.hashCode.abs() % palette.length;
+    return palette[index];
+  }
+
   Widget _buildCalendarView() {
-    return const MonthCalendarTab();
+    return MonthCalendarTab(
+      onEditTask: (taskIndex, dayContext) {
+        _editTask(taskIndex, dayContext: dayContext);
+      },
+    );
   }
 
   Widget _buildSelectedDayTasks(List<DailyTask> allTasks) {
@@ -874,59 +1171,117 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                   ? task.isCompletedOnDay(_selectedDay)
                   : task.completed;
 
+              final theme = Theme.of(context);
+              final accent = isCompleted
+                  ? theme.colorScheme.tertiary
+                  : theme.colorScheme.primary;
+
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: Checkbox(
-                    value: isCompleted,
-                    onChanged: (value) {
-                      if (taskIndex >= 0) {
-                        _toggleTask(taskIndex, _selectedDay);
-                      }
-                    },
-                  ),
-                  title: Text(
-                    task.title,
-                    style: TextStyle(
-                      decoration: isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                      color: isCompleted ? Colors.grey : Colors.black,
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border(
+                      left: BorderSide(color: accent, width: 4),
                     ),
                   ),
-                  subtitle: task.description.isNotEmpty
-                      ? Text(
-                          task.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            decoration: isCompleted
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                            color: isCompleted ? Colors.grey[400] : Colors.grey,
-                          ),
-                        )
-                      : null,
-                  trailing: SizedBox(
-                    width: 100,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () {
-                            if (taskIndex >= 0) _editTask(taskIndex);
+                        Checkbox(
+                          value: isCompleted,
+                          activeColor: accent,
+                          onChanged: (value) {
+                            if (taskIndex >= 0) {
+                              _toggleTask(taskIndex, _selectedDay);
+                            }
                           },
-                          color: Colors.blue[400],
-                          tooltip: 'Editar',
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () {
-                            if (taskIndex >= 0) _deleteTask(taskIndex);
-                          },
-                          color: Colors.red[400],
-                          tooltip: 'Eliminar',
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      task.title,
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
+                                        decoration: isCompleted
+                                            ? TextDecoration.lineThrough
+                                            : TextDecoration.none,
+                                        color: isCompleted
+                                            ? theme.colorScheme.onSurface
+                                                .withOpacity(0.6)
+                                            : theme.colorScheme.onSurface,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  _buildStatusChip(
+                                    label: isCompleted
+                                        ? 'Completada'
+                                        : 'Pendiente',
+                                    color: accent,
+                                  ),
+                                ],
+                              ),
+                              if (task.description.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    task.description,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      decoration: isCompleted
+                                          ? TextDecoration.lineThrough
+                                          : TextDecoration.none,
+                                      color: isCompleted
+                                          ? theme.colorScheme.onSurface
+                                              .withOpacity(0.5)
+                                          : theme.colorScheme.onSurface
+                                              .withOpacity(0.7),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () {
+                                if (taskIndex >= 0)
+                                  _editTask(taskIndex,
+                                      dayContext: _selectedDay);
+                              },
+                              color: Colors.blue[400],
+                              tooltip: 'Editar',
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () {
+                                if (taskIndex >= 0) {
+                                  _deleteTask(taskIndex,
+                                      dayContext: _selectedDay);
+                                }
+                              },
+                              color: Colors.red[400],
+                              tooltip: 'Eliminar',
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -989,7 +1344,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     final today = DateTime.now();
     // Obtener el lunes de la semana actual
     final mondayOfWeek = today.subtract(Duration(days: today.weekday - 1));
-    
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1014,7 +1369,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
               icon: const Icon(Icons.expand_more, size: 18),
               label: const Text('Ver más', style: TextStyle(fontSize: 12)),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
             ),
           ],
@@ -1026,7 +1382,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
             final day = mondayOfWeek.add(Duration(days: index));
             final isToday = isSameDay(day, today);
             final isSelected = isSameDay(day, _selectedDay);
-            
+
             return Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -1041,7 +1397,10 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                       DailyTask.getDayName(index).substring(0, 3),
                       style: TextStyle(
                         fontSize: 11,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.6),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1224,24 +1583,26 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                       label: Text(template['title'] as String),
                       onPressed: () {
                         setState(() {
-                          _taskController.text =
-                              template['title'] as String;
+                          _taskController.text = template['title'] as String;
                           _descriptionController.text =
                               template['description'] as String;
-                          _selectedTimeSlot =
-                              template['slot'] as TaskTimeSlot;
+                          _selectedTimeSlot = template['slot'] as TaskTimeSlot;
                         });
                       },
                     );
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                Text('Franja horaria',
+                Text('Etiqueta (opcional)',
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  children: TaskTimeSlot.values.map((slot) {
+                  children: const [
+                    TaskTimeSlot.morning,
+                    TaskTimeSlot.afternoon,
+                    TaskTimeSlot.night,
+                  ].map((slot) {
                     return ChoiceChip(
                       label: Text(DailyTask.getTimeSlotLabel(slot)),
                       selected: _selectedTimeSlot == slot,
@@ -1255,10 +1616,11 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 16),
-                Text('Tipo de tarea',
-                    style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                Text(
+                  'Mañana, tarde y noche son solo etiquetas. Las tareas se notifican varias veces al dia hasta que se completen.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 ListTile(
                   title: const Text('Tarea única'),
                   leading: Radio<TaskRepeatType>(
@@ -1429,5 +1791,3 @@ class _DailyTasksScreenState extends State<DailyTasksScreen>
     );
   }
 }
-
-

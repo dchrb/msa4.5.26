@@ -60,12 +60,13 @@ class _CaloricGoalsScreenState extends State<CaloricGoalsScreen> {
 
   void _calculateTDEE() {
     final user = Provider.of<UserProvider>(context, listen: false).user;
-    if (user != null && user.age > 0 && user.height > 0 && user.weight > 0) {
+    final age = user?.effectiveAge ?? 0;
+    if (user != null && age > 0 && user.height > 0 && user.weight > 0) {
       double bmr;
       if (user.gender.toLowerCase() == 'male') {
-        bmr = (10 * user.weight) + (6.25 * user.height) - (5 * user.age) + 5;
+        bmr = (10 * user.weight) + (6.25 * user.height) - (5 * age) + 5;
       } else {
-        bmr = (10 * user.weight) + (6.25 * user.height) - (5 * user.age) - 161;
+        bmr = (10 * user.weight) + (6.25 * user.height) - (5 * age) - 161;
       }
       final multiplier = _activityMultipliers[user.activityLevel] ?? 1.2;
       if (mounted) {
@@ -128,7 +129,8 @@ class _CaloricGoalsScreenState extends State<CaloricGoalsScreen> {
     final textTheme = Theme.of(context).textTheme;
     final user = Provider.of<UserProvider>(context).user;
 
-    if (user == null || user.weight <= 0 || user.height <= 0 || user.age <= 0) {
+    final age = user?.effectiveAge ?? 0;
+    if (user == null || user.weight <= 0 || user.height <= 0 || age <= 0) {
       return _buildProfileCompletionMessage(context);
     }
 
@@ -163,13 +165,12 @@ class _CaloricGoalsScreenState extends State<CaloricGoalsScreen> {
           if (_plans[_selectedPlanIndex] != 'Personalizado')
             _buildGoalCard(
               plan: _plans[_selectedPlanIndex],
-              calories:
-                  (_tdee +
+              calories: (_tdee +
                   (_plans[_selectedPlanIndex] == 'Perder'
                       ? -500
                       : _plans[_selectedPlanIndex] == 'Ganar'
-                      ? 500
-                      : 0)),
+                          ? 500
+                          : 0)),
             )
           else
             _buildCustomGoalCard(),
@@ -237,11 +238,11 @@ class _CaloricGoalsScreenState extends State<CaloricGoalsScreen> {
                 Text(
                   plan,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isSelected
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: isSelected
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
                 ),
               ],
             ),
@@ -445,7 +446,8 @@ class _CaloricGoalsScreenState extends State<CaloricGoalsScreen> {
     return EmptyStateWidget(
       icon: Icons.warning_amber_rounded,
       title: 'Faltan datos en tu perfil',
-      subtitle: 'Por favor, completa tu peso, altura y edad en la sección de Perfil para poder calcular tus metas calóricas.',
+      subtitle:
+          'Por favor, completa tu peso, altura y fecha de nacimiento en la sección de Perfil para poder calcular tus metas calóricas.',
       iconColor: Colors.amber,
       action: ElevatedButton.icon(
         icon: const Icon(Icons.person_search_outlined),

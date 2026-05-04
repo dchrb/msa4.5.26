@@ -25,6 +25,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
   late String _advancedSets;
   late String _advancedReps;
   late String _recommendations; // Nuevo campo
+  late String _location;
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
     _advancedSets = widget.exercise?.advancedSets ?? '';
     _advancedReps = widget.exercise?.advancedReps ?? '';
     _recommendations = widget.exercise?.recommendations ?? ''; // Inicializar
+    _location = widget.exercise?.location ?? 'home';
   }
 
   void _saveForm() {
@@ -64,6 +66,7 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
         advancedSets: _advancedSets,
         advancedReps: _advancedReps,
         recommendations: _recommendations, // Guardar
+        location: _location,
       );
       Navigator.of(context).pop(newExercise);
     }
@@ -87,7 +90,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.exercise == null ? 'Nuevo ejercicio' : 'Editar ejercicio'),
+        title: Text(
+            widget.exercise == null ? 'Nuevo ejercicio' : 'Editar ejercicio'),
         centerTitle: true,
         elevation: 0,
       ),
@@ -115,7 +119,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                 children: [
                   Icon(Icons.edit_note, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
-                  Text('Información básica', style: theme.textTheme.titleMedium),
+                  Text('Información básica',
+                      style: theme.textTheme.titleMedium),
                 ],
               ),
               const SizedBox(height: 8),
@@ -130,7 +135,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                     children: [
                       TextFormField(
                         initialValue: _name,
-                        decoration: _inputDecoration(context, 'Nombre del Ejercicio'),
+                        decoration:
+                            _inputDecoration(context, 'Nombre del Ejercicio'),
                         validator: (value) => (value == null || value.isEmpty)
                             ? 'Por favor, introduce un nombre'
                             : null,
@@ -155,6 +161,26 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                         onSaved: (value) => _equipment = value!,
                       ),
                       const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        initialValue: _location,
+                        decoration: _inputDecoration(context, 'Lugar'),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'home',
+                            child: Text('Casa'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'gym',
+                            child: Text('Gym'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value == null) return;
+                          setState(() => _location = value);
+                        },
+                        onSaved: (value) => _location = value ?? 'home',
+                      ),
+                      const SizedBox(height: 16),
                       TextFormField(
                         initialValue: _description,
                         decoration: _inputDecoration(context, 'Descripción'),
@@ -164,7 +190,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         initialValue: _imageUrl,
-                        decoration: _inputDecoration(context, 'URL de la Imagen'),
+                        decoration:
+                            _inputDecoration(context, 'URL de la Imagen'),
                         onSaved: (value) => _imageUrl = value ?? '',
                       ),
                     ],
@@ -176,7 +203,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                 children: [
                   Icon(Icons.insights, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
-                  Text('Detalles y recomendaciones', style: theme.textTheme.titleMedium),
+                  Text('Detalles y recomendaciones',
+                      style: theme.textTheme.titleMedium),
                 ],
               ),
               const SizedBox(height: 8),
@@ -266,7 +294,8 @@ class _EditExerciseScreenState extends State<EditExerciseScreen> {
                       Text('Avanzado', style: theme.textTheme.titleMedium),
                       TextFormField(
                         initialValue: _advancedSets,
-                        decoration: _inputDecoration(context, 'Series (Avanzado)'),
+                        decoration:
+                            _inputDecoration(context, 'Series (Avanzado)'),
                         onSaved: (value) => _advancedSets = value ?? '',
                       ),
                       TextFormField(

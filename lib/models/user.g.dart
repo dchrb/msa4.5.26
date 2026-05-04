@@ -37,13 +37,19 @@ class UserAdapter extends TypeAdapter<User> {
       initialWeight: fields[17] as double?,
       level: fields[18] as String?,
       showProfileFrame: fields[19] as bool?,
+      goal: fields[20] as String?,
+      dietaryPreferences: fields[21] as String?,
+      favoriteRawFoods: (fields[22] as List?)?.cast<String>(),
+      dislikedFoods: (fields[23] as List?)?.cast<String>(),
+      allergens: (fields[24] as List?)?.cast<String>(),
+      birthDate: fields[25] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, User obj) {
     writer
-      ..writeByte(20)
+      ..writeByte(26)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -83,7 +89,19 @@ class UserAdapter extends TypeAdapter<User> {
       ..writeByte(18)
       ..write(obj.level)
       ..writeByte(19)
-      ..write(obj.showProfileFrame);
+      ..write(obj.showProfileFrame)
+      ..writeByte(20)
+      ..write(obj.goal)
+      ..writeByte(21)
+      ..write(obj.dietaryPreferences)
+      ..writeByte(22)
+      ..write(obj.favoriteRawFoods)
+      ..writeByte(23)
+      ..write(obj.dislikedFoods)
+      ..writeByte(24)
+      ..write(obj.allergens)
+      ..writeByte(25)
+      ..write(obj.birthDate);
   }
 
   @override

@@ -32,6 +32,7 @@ class DailyTask {
   List<String>
       completedDates; // Fechas y horas en que la tarea fue completada (formato ISO 8601 completo) para tareas repetidas
   TaskTimeSlot timeSlot; // Franja horaria
+  int? timeMinutes; // Hora elegida por el usuario (minutos desde medianoche)
 
   DailyTask({
     String? id,
@@ -47,6 +48,7 @@ class DailyTask {
     this.endDate,
     this.completedDates = const [],
     this.timeSlot = TaskTimeSlot.anytime,
+    this.timeMinutes,
   })  : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
         createdAt = createdAt ?? DateTime.now();
 
@@ -66,11 +68,21 @@ class DailyTask {
       'endDate': endDate?.toIso8601String(),
       'completedDates': completedDates,
       'timeSlot': timeSlot.toString(),
+      'timeMinutes': timeMinutes,
     };
   }
 
   /// Crea una instancia a partir de un mapa
   factory DailyTask.fromMap(Map<dynamic, dynamic> map) {
+    final rawTimeMinutes = map['timeMinutes'];
+    int? parsedTimeMinutes;
+    if (rawTimeMinutes is int) {
+      parsedTimeMinutes = rawTimeMinutes;
+    } else if (rawTimeMinutes is double) {
+      parsedTimeMinutes = rawTimeMinutes.round();
+    } else if (rawTimeMinutes is String) {
+      parsedTimeMinutes = int.tryParse(rawTimeMinutes);
+    }
     return DailyTask(
       id: map['id'] as String? ??
           DateTime.now().millisecondsSinceEpoch.toString(),
@@ -104,6 +116,7 @@ class DailyTask {
           ? List<String>.from(map['completedDates'] as List)
           : [],
       timeSlot: _parseTimeSlot(map['timeSlot'] as String?),
+      timeMinutes: parsedTimeMinutes,
     );
   }
 

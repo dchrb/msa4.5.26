@@ -105,17 +105,29 @@ class DashboardScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                            Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.3),
+                            Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.1),
                             Colors.white.withValues(alpha: 0.5),
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                            Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.3),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.2),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -155,8 +167,7 @@ class DashboardScreen extends StatelessWidget {
                         ? MemoryImage(user!.profileImageBytes!)
                         : null,
                     child: user?.profileImageBytes == null
-                        ? Icon(
-                            PhosphorIcons.user(PhosphorIconsStyle.duotone),
+                        ? Icon(PhosphorIcons.user(PhosphorIconsStyle.duotone),
                             size: 26,
                             color: Theme.of(context)
                                 .colorScheme
@@ -199,33 +210,54 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _buildTrainingCard(BuildContext context) {
     final String dayOfWeek = DateFormat('EEEE', 'es_ES').format(DateTime.now());
+    final DateTime today = DateTime.now();
 
     debugPrint('[Dashboard] _buildTrainingCard');
     return Consumer<RoutineProvider>(
       builder: (context, routineProvider, child) {
-        final todayRoutines = routineProvider.routines
+        // Obtener logs completados hoy
+        final todayLogs = routineProvider.getRoutineLogsByDate(today);
+        final completedRoutineNames =
+            todayLogs.map((log) => log.routineName).toSet();
+
+        // Todas las rutinas programadas para hoy (antes de filtrar completadas)
+        final allRoutinesToday = routineProvider.routines
             .where((r) => r.activeDays
                 .any((d) => d.toLowerCase() == dayOfWeek.toLowerCase()))
             .toList();
-        final isRestDay = todayRoutines.isEmpty;
+
+        // Filtrar rutinas del día que NO han sido completadas
+        final todayRoutines = allRoutinesToday
+            .where((r) => !completedRoutineNames.contains(r.name))
+            .toList();
+
+        final isRestDay = allRoutinesToday.isEmpty;
+        final allCompleted =
+            allRoutinesToday.isNotEmpty && todayRoutines.isEmpty;
 
         return Card(
           elevation: 4,
           margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          color: isRestDay ? Colors.grey[800] : const Color(0xFFB3E5FC),
+          color: (isRestDay || allCompleted)
+              ? Colors.grey[800]
+              : const Color(0xFFB3E5FC),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  isRestDay
-                      ? PhosphorIcons.bed(PhosphorIconsStyle.duotone)
-                      : PhosphorIcons.barbell(PhosphorIconsStyle.duotone),
+                  allCompleted
+                      ? PhosphorIcons.checkCircle(PhosphorIconsStyle.duotone)
+                      : (isRestDay
+                          ? PhosphorIcons.bed(PhosphorIconsStyle.duotone)
+                          : PhosphorIcons.barbell(PhosphorIconsStyle.duotone)),
                   size: 28,
-                  color: isRestDay ? Colors.white : const Color(0xFF1976D2),
+                  color: (isRestDay || allCompleted)
+                      ? Colors.white
+                      : const Color(0xFF1976D2),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -233,21 +265,33 @@ class DashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isRestDay
-                            ? '¡A recargar energías!'
-                            : (todayRoutines.length == 1
-                                ? 'Tu Reto de Hoy'
-                                : 'Rutinas para Hoy'),
+                        allCompleted
+                            ? '¡Objetivo cumplido!'
+                            : (isRestDay
+                                ? '¡A recargar energías!'
+                                : (todayRoutines.length == 1
+                                    ? 'Tu Reto de Hoy'
+                                    : 'Rutinas para Hoy')),
                         style: GoogleFonts.montserrat(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: isRestDay
+                          color: (isRestDay || allCompleted)
                               ? Colors.white70
                               : const Color(0xFF0D47A1),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      if (isRestDay)
+                      if (allCompleted)
+                        Text(
+                          'Entrenamiento completado',
+                          style: GoogleFonts.lato(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      else if (isRestDay)
                         Text(
                           'Día de Descanso',
                           style: GoogleFonts.lato(
@@ -300,7 +344,7 @@ class DashboardScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!isRestDay && todayRoutines.length == 1)
+                if (!isRestDay && !allCompleted && todayRoutines.length == 1)
                   ElevatedButton.icon(
                     icon: const Icon(Icons.play_arrow, size: 16),
                     label:

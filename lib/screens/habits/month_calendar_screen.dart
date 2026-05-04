@@ -8,10 +8,14 @@ import 'package:file_saver/file_saver.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:myapp/models/daily_task.dart';
 import 'package:intl/intl.dart';
+import 'package:myapp/services/time_format_service.dart';
+import 'package:provider/provider.dart';
 
 // Widget que se usa como Tab en la pantalla de Tareas
 class MonthCalendarTab extends StatefulWidget {
-  const MonthCalendarTab({super.key});
+  final void Function(int taskIndex, DateTime dayContext)? onEditTask;
+
+  const MonthCalendarTab({super.key, this.onEditTask});
 
   @override
   State<MonthCalendarTab> createState() => _MonthCalendarTabState();
@@ -27,7 +31,7 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
     super.initState();
     final now = DateTime.now();
     _currentMonth = DateTime(now.year, now.month);
-    
+
     // Cargar la preferencia de vista guardada
     final settingsBox = Hive.box('settings');
     _showRing = settingsBox.get('month_view_ring', defaultValue: false) as bool;
@@ -42,9 +46,9 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
         if (task.dueDate == null) {
           // Si no tiene fecha específica, mostrarla hoy
           final today = DateTime.now();
-          return date.year == today.year && 
-                 date.month == today.month && 
-                 date.day == today.day;
+          return date.year == today.year &&
+              date.month == today.month &&
+              date.day == today.day;
         }
         final taskDate = DateFormat('yyyy-MM-dd').format(task.dueDate!);
         final dateStr = DateFormat('yyyy-MM-dd').format(date);
@@ -94,22 +98,28 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
       final stats = _getDayStats(tasks, date);
       final dayTasks = _getDayTasks(tasks, date);
       final dateStr = DateFormat('yyyy-MM-dd').format(date);
-      final completedTitles = dayTasks.where((task) {
-        if (task.repeatType == TaskRepeatType.weekly) {
-          return task.completedDates
-              .any((completedDate) => completedDate.startsWith(dateStr));
-        } else {
-          return task.completed;
-        }
-      }).map((t) => t.title).toList();
-      final pendingTitles = dayTasks.where((task) {
-        if (task.repeatType == TaskRepeatType.weekly) {
-          return !task.completedDates
-              .any((completedDate) => completedDate.startsWith(dateStr));
-        } else {
-          return !task.completed;
-        }
-      }).map((t) => t.title).toList();
+      final completedTitles = dayTasks
+          .where((task) {
+            if (task.repeatType == TaskRepeatType.weekly) {
+              return task.completedDates
+                  .any((completedDate) => completedDate.startsWith(dateStr));
+            } else {
+              return task.completed;
+            }
+          })
+          .map((t) => t.title)
+          .toList();
+      final pendingTitles = dayTasks
+          .where((task) {
+            if (task.repeatType == TaskRepeatType.weekly) {
+              return !task.completedDates
+                  .any((completedDate) => completedDate.startsWith(dateStr));
+            } else {
+              return !task.completed;
+            }
+          })
+          .map((t) => t.title)
+          .toList();
       final tasksText = [
         if (completedTitles.isNotEmpty)
           'Completadas: ${completedTitles.join(" | ")}',
@@ -175,9 +185,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
               children: List.generate(7, (index) {
                 final day = weekDays[index];
                 final stats = _getDayStats(tasks, day);
-                final ratio = stats.total == 0
-                    ? 0.0
-                    : stats.completed / stats.total;
+                final ratio =
+                    stats.total == 0 ? 0.0 : stats.completed / stats.total;
                 return Column(
                   children: [
                     Text(labels[index],
@@ -191,8 +200,7 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
                         strokeWidth: 4,
                         backgroundColor:
                             colorScheme.surfaceContainerHighest.withAlpha(100),
-                        valueColor:
-                            AlwaysStoppedAnimation(colorScheme.primary),
+                        valueColor: AlwaysStoppedAnimation(colorScheme.primary),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -215,11 +223,13 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
     ColorScheme colorScheme,
   ) {
     final daysInMonth = statuses.length;
-    final completedDays = statuses.where((s) => s == _DayStatus.completed).length;
+    final completedDays =
+        statuses.where((s) => s == _DayStatus.completed).length;
     final pendingDays = statuses.where((s) => s == _DayStatus.pending).length;
     final noDaysTasks = statuses.where((s) => s == _DayStatus.none).length;
-    final percentage = daysInMonth > 0 ? ((completedDays / daysInMonth) * 100).toInt() : 0;
-    
+    final percentage =
+        daysInMonth > 0 ? ((completedDays / daysInMonth) * 100).toInt() : 0;
+
     return Column(
       children: [
         SizedBox(
@@ -277,7 +287,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
               ),
               Column(
                 children: [
-                  Icon(Icons.radio_button_unchecked, color: Colors.red.withAlpha(200), size: 20),
+                  Icon(Icons.radio_button_unchecked,
+                      color: Colors.red.withAlpha(200), size: 20),
                   const SizedBox(height: 4),
                   Text(
                     '$pendingDays',
@@ -293,7 +304,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
               ),
               Column(
                 children: [
-                  Icon(Icons.remove_circle_outline, color: colorScheme.onSurface.withAlpha(120), size: 20),
+                  Icon(Icons.remove_circle_outline,
+                      color: colorScheme.onSurface.withAlpha(120), size: 20),
                   const SizedBox(height: 4),
                   Text(
                     '$noDaysTasks',
@@ -323,14 +335,17 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
       valueListenable: Hive.box('daily_tasks').listenable(),
       builder: (context, box, _) {
         final taskValues = box.values.toList();
-        final tasks = taskValues.map((item) {
-          if (item is DailyTask) {
-            return item;
-          } else if (item is Map<dynamic, dynamic>) {
-            return DailyTask.fromMap(item);
-          }
-          return null;
-        }).whereType<DailyTask>().toList();
+        final tasks = taskValues
+            .map((item) {
+              if (item is DailyTask) {
+                return item;
+              } else if (item is Map<dynamic, dynamic>) {
+                return DailyTask.fromMap(item);
+              }
+              return null;
+            })
+            .whereType<DailyTask>()
+            .toList();
 
         final settingsBox = Hive.box('settings');
 
@@ -356,7 +371,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
 
           totalDays++;
           final allCompleted = stats.completed == stats.total;
-          dayStatuses.add(allCompleted ? _DayStatus.completed : _DayStatus.pending);
+          dayStatuses
+              .add(allCompleted ? _DayStatus.completed : _DayStatus.pending);
 
           if (allCompleted) {
             completedDays++;
@@ -386,9 +402,9 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
             : (completedDays / monthlyGoal).clamp(0.0, 1.0);
         final safeDay = _selectedDay ?? DateTime.now().day;
         final clampedDay =
-          safeDay > daysInMonth ? daysInMonth : (safeDay < 1 ? 1 : safeDay);
+            safeDay > daysInMonth ? daysInMonth : (safeDay < 1 ? 1 : safeDay);
         final referenceDay =
-          DateTime(_currentMonth.year, _currentMonth.month, clampedDay);
+            DateTime(_currentMonth.year, _currentMonth.month, clampedDay);
 
         // Si hoy no ha completado, reinicia la racha
         final today = DateTime.now();
@@ -398,8 +414,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
           final todayTasks = _getDayTasks(tasks, today);
 
           if (todayTasks.isNotEmpty) {
-            final allCompleted = todayTasks.every((task) =>
-                task.completedDates.any((dateStr) => dateStr.startsWith(todayStr)));
+            final allCompleted = todayTasks.every((task) => task.completedDates
+                .any((dateStr) => dateStr.startsWith(todayStr)));
             if (!allCompleted) {
               currentStreak = 0;
             }
@@ -437,7 +453,8 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
                         IconButton(
                           tooltip: 'Exportar CSV',
                           icon: const Icon(Icons.download),
-                          onPressed: () => _exportMonthCsv(tasks, _currentMonth),
+                          onPressed: () =>
+                              _exportMonthCsv(tasks, _currentMonth),
                         ),
                         IconButton(
                           icon: const Icon(Icons.today),
@@ -586,14 +603,14 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
 
                       final stats = _getDayStats(tasks, date);
                       final allCompleted =
-                        stats.total > 0 && stats.completed == stats.total;
+                          stats.total > 0 && stats.completed == stats.total;
 
                       Color backgroundColor;
                       Color textColor;
 
                       if (stats.total == 0) {
-                        backgroundColor = colorScheme.surfaceContainerHighest
-                            .withAlpha(50);
+                        backgroundColor =
+                            colorScheme.surfaceContainerHighest.withAlpha(50);
                         textColor = colorScheme.onSurface.withAlpha(100);
                       } else if (allCompleted) {
                         backgroundColor = Colors.green;
@@ -670,6 +687,7 @@ class _MonthCalendarTabState extends State<MonthCalendarTab> {
                         _selectedDay!,
                       ),
                       tasks: tasks,
+                      onEditTask: widget.onEditTask,
                     ),
                   const SizedBox(height: 16),
                   // Leyenda
@@ -791,15 +809,28 @@ class _StatCard extends StatelessWidget {
 class _DayDetailCard extends StatelessWidget {
   final DateTime date;
   final List<DailyTask> tasks;
+  final void Function(int taskIndex, DateTime dayContext)? onEditTask;
 
   const _DayDetailCard({
     required this.date,
     required this.tasks,
+    this.onEditTask,
   });
+
+  String? _formatTaskTime(BuildContext context, DailyTask task) {
+    if (task.timeMinutes == null) return null;
+    final time = TimeOfDay(
+      hour: task.timeMinutes! ~/ 60,
+      minute: task.timeMinutes! % 60,
+    );
+    final timeFormatService =
+        Provider.of<TimeFormatService>(context, listen: false);
+    return timeFormatService.formatTimeOfDay(time, context);
+  }
 
   void _toggleTask(BuildContext context, DailyTask task, int taskIndex) {
     final tasksBox = Hive.box('daily_tasks');
-    
+
     // Para tareas repetidas, usar el sistema de completedDates
     if (task.repeatType == TaskRepeatType.weekly) {
       if (task.isCompletedOnDay(date)) {
@@ -840,7 +871,7 @@ class _DayDetailCard extends StatelessWidget {
         );
       }
     }
-    
+
     tasksBox.putAt(taskIndex, task.toMap());
   }
 
@@ -857,9 +888,9 @@ class _DayDetailCard extends StatelessWidget {
         if (task.dueDate == null) {
           // Tareas sin fecha aparecen hoy
           final today = DateTime.now();
-          return date.year == today.year && 
-                 date.month == today.month && 
-                 date.day == today.day;
+          return date.year == today.year &&
+              date.month == today.month &&
+              date.day == today.day;
         }
         final taskDate = DateFormat('yyyy-MM-dd').format(task.dueDate!);
         return taskDate == dateStr;
@@ -888,28 +919,29 @@ class _DayDetailCard extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: dayTasks.length,
-                separatorBuilder: (context, index) =>
-                    const Divider(height: 12),
+                separatorBuilder: (context, index) => const Divider(height: 12),
                 itemBuilder: (context, index) {
                   final task = dayTasks[index];
                   final bool isCompleted;
-                  
+
                   if (task.repeatType == TaskRepeatType.weekly) {
-                    isCompleted = task.completedDates
-                        .any((completedDate) => completedDate.startsWith(dateStr));
+                    isCompleted = task.completedDates.any(
+                        (completedDate) => completedDate.startsWith(dateStr));
                   } else {
                     isCompleted = task.completed;
                   }
-                  
+
                   // Encontrar el índice real en Hive
-                  final taskIndex = List.generate(tasksBox.length, (i) => i)
-                      .firstWhere(
-                        (i) {
-                          final t = DailyTask.fromMap(tasksBox.getAt(i) as Map);
-                          return t.id == task.id;
-                        },
-                        orElse: () => -1,
-                      );
+                  final taskIndex =
+                      List.generate(tasksBox.length, (i) => i).firstWhere(
+                    (i) {
+                      final t = DailyTask.fromMap(tasksBox.getAt(i) as Map);
+                      return t.id == task.id;
+                    },
+                    orElse: () => -1,
+                  );
+
+                  final timeLabel = _formatTaskTime(context, task);
 
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -955,6 +987,19 @@ class _DayDetailCard extends StatelessWidget {
                                             .withAlpha(120),
                                   ),
                                 ),
+                              if (timeLabel != null)
+                                Text(
+                                  timeLabel,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isCompleted
+                                        ? Colors.grey
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withAlpha(120),
+                                  ),
+                                ),
                               if (task.description.isNotEmpty)
                                 Text(
                                   task.description,
@@ -973,26 +1018,40 @@ class _DayDetailCard extends StatelessWidget {
                         ),
                         IconButton(
                           icon: const Icon(Icons.edit_outlined, size: 18),
-                          onPressed: taskIndex >= 0
+                          onPressed: taskIndex >= 0 && onEditTask != null
                               ? () {
-                                  // Navegar a la pestaña de Pendientes y editar
-                                  final tabController = DefaultTabController.of(context);
-                                  if (tabController != null) {
-                                    tabController.animateTo(0);
-                                    // Dar tiempo para que se renderice
-                                    Future.delayed(const Duration(milliseconds: 100), () {
-                                      // La función de edición está en DailyTasksScreen
-                                      // Por ahora mostramos un mensaje
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Ve a Pendientes para editar la tarea'),
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-                                    });
-                                  }
+                                  // Cerrar el diálogo
+                                  Navigator.of(context).pop();
+                                  // Llamar al callback de edición
+                                  onEditTask!(taskIndex, date);
                                 }
-                              : null,
+                              : taskIndex >= 0
+                                  ? () {
+                                      // Fallback: navegar a Pendientes
+                                      final tabController =
+                                          DefaultTabController.of(context);
+                                      if (tabController != null) {
+                                        Navigator.of(context).pop();
+                                        tabController.animateTo(0);
+                                        Future.delayed(
+                                            const Duration(milliseconds: 300),
+                                            () {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  'Busca "${task.title}" en Pendientes o Completadas para editarla',
+                                                ),
+                                                duration:
+                                                    const Duration(seconds: 3),
+                                              ),
+                                            );
+                                          }
+                                        });
+                                      }
+                                    }
+                                  : null,
                           color: Colors.blue[400],
                           tooltip: 'Editar',
                         ),
@@ -1044,7 +1103,7 @@ class _MonthRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final total = statuses.length;
-    
+
     // Dibujar los segmentos de días
     for (int i = 0; i < total; i++) {
       final status = statuses[i];
@@ -1070,20 +1129,20 @@ class _MonthRingPainter extends CustomPainter {
         paint,
       );
     }
-    
+
     // Dibujar números de días cada 5 días
     final textPainter = TextPainter(
       textDirection: ui.TextDirection.ltr,
       textAlign: TextAlign.center,
     );
-    
+
     for (int day = 1; day <= total; day++) {
       if (day % 5 == 0 || day == 1 || day == total) {
         final angle = (-90 + (360 / total) * (day - 1)) * 0.0174533;
         final textRadius = radius + 25;
         final x = center.dx + textRadius * cos(angle);
         final y = center.dy + textRadius * sin(angle);
-        
+
         textPainter.text = TextSpan(
           text: '$day',
           style: TextStyle(

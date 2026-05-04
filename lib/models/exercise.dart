@@ -47,6 +47,9 @@ class Exercise extends HiveObject {
   @HiveField(16)
   final String? recommendations;
 
+  @HiveField(17)
+  final String? location; // home | gym
+
   Exercise({
     required this.id,
     required this.name,
@@ -65,6 +68,7 @@ class Exercise extends HiveObject {
     this.advancedSets,
     this.advancedReps,
     this.recommendations,
+    this.location = 'home',
   });
 
   factory Exercise.fromJson(Map<String, dynamic> json) =>

@@ -34,13 +34,14 @@ class ExerciseAdapter extends TypeAdapter<Exercise> {
       advancedSets: fields[14] as String?,
       advancedReps: fields[15] as String?,
       recommendations: fields[16] as String?,
+      location: fields[17] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Exercise obj) {
     writer
-      ..writeByte(17)
+      ..writeByte(18)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -74,7 +75,9 @@ class ExerciseAdapter extends TypeAdapter<Exercise> {
       ..writeByte(15)
       ..write(obj.advancedReps)
       ..writeByte(16)
-      ..write(obj.recommendations);
+      ..write(obj.recommendations)
+      ..writeByte(17)
+      ..write(obj.location);
   }
 
   @override
@@ -110,6 +113,7 @@ Exercise _$ExerciseFromJson(Map<String, dynamic> json) => Exercise(
       advancedSets: json['advancedSets'] as String?,
       advancedReps: json['advancedReps'] as String?,
       recommendations: json['recommendations'] as String?,
+      location: json['location'] as String? ?? 'home',
     );
 
 Map<String, dynamic> _$ExerciseToJson(Exercise instance) => <String, dynamic>{
@@ -130,4 +134,5 @@ Map<String, dynamic> _$ExerciseToJson(Exercise instance) => <String, dynamic>{
       'advancedSets': instance.advancedSets,
       'advancedReps': instance.advancedReps,
       'recommendations': instance.recommendations,
+      'location': instance.location,
     };

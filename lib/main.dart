@@ -81,7 +81,6 @@ void main() async {
 
   if (!kIsWeb) {
     await ReminderCheckerService.initialize();
-    await _autoStartReminderService();
   }
 
   await initializeDateFormatting('es', null);
@@ -90,6 +89,10 @@ void main() async {
   await Hive.initFlutter();
   _registerHiveAdapters();
   await _openHiveBoxes();
+
+  if (!kIsWeb) {
+    await _autoStartReminderService();
+  }
 
   // --- SINGLETON SERVICES SETUP ---
   final achievementService = AchievementService();
@@ -267,12 +270,21 @@ Future<void> _populateInitialExerciseData() async {}
 /// Auto-inicia el servicio foreground si hay recordatorios activos
 Future<void> _autoStartReminderService() async {
   try {
+    if (!Hive.isBoxOpen('reminders')) {
+      await Hive.openBox<Reminder>('reminders');
+    }
+    if (!Hive.isBoxOpen('daily_tasks')) {
+      await Hive.openBox('daily_tasks');
+    }
+
     final remindersBox = Hive.box<Reminder>('reminders');
+    final tasksBox = Hive.box('daily_tasks');
     
     // Verificar si hay al menos un recordatorio activo
     final hasActiveReminders = remindersBox.values.any((reminder) => reminder.isActive);
+    final hasTasks = tasksBox.isNotEmpty;
     
-    if (hasActiveReminders) {
+    if (hasActiveReminders || hasTasks) {
       // Verificar si el servicio ya está corriendo
       final isRunning = await ForegroundReminderService.isRunning();
       

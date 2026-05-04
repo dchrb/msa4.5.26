@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:myapp/providers/user_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -15,12 +16,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
-  late TextEditingController _ageController;
+  late TextEditingController _birthDateController;
   late TextEditingController _heightController;
   late TextEditingController _weightController;
   String? _selectedGender;
   String? _activityLevel;
   Uint8List? _profileImageBytes;
+  DateTime? _birthDate;
 
   final Map<String, String> _genderOptions = {
     'male': 'Masculino',
@@ -42,8 +44,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final user = Provider.of<UserProvider>(context, listen: false).user!;
 
     _nameController = TextEditingController(text: user.name);
-    _ageController = TextEditingController(
-      text: user.age > 0 ? user.age.toString() : '',
+    _birthDate = user.birthDate;
+    _birthDateController = TextEditingController(
+      text: _birthDate != null
+          ? DateFormat('dd/MM/yyyy').format(_birthDate!)
+          : '',
     );
     _heightController = TextEditingController(
       text: user.height > 0 ? user.height.toString() : '',
@@ -59,10 +64,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _ageController.dispose();
+    _birthDateController.dispose();
     _heightController.dispose();
     _weightController.dispose();
     super.dispose();
+  }
+
+  int _calculateAge(DateTime date) {
+    final now = DateTime.now();
+    var years = now.year - date.year;
+    final hasHadBirthdayThisYear = (now.month > date.month) ||
+        (now.month == date.month && now.day >= date.day);
+    if (!hasHadBirthdayThisYear) {
+      years -= 1;
+    }
+    return years < 0 ? 0 : years;
+  }
+
+  Future<void> _pickBirthDate() async {
+    final initialDate = _birthDate ?? DateTime(DateTime.now().year - 25, 1, 1);
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1900, 1, 1),
+      lastDate: DateTime.now(),
+    );
+    if (selected != null) {
+      setState(() {
+        _birthDate = selected;
+        _birthDateController.text = DateFormat('dd/MM/yyyy').format(selected);
+      });
+    }
   }
 
   Future<void> _pickImage() async {
@@ -88,7 +120,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final updatedUser = oldUser.copyWith(
         name: _nameController.text,
         gender: _selectedGender,
-        age: int.tryParse(_ageController.text) ?? oldUser.age,
+        birthDate: _birthDate ?? oldUser.birthDate,
+        age: _birthDate != null ? _calculateAge(_birthDate!) : oldUser.age,
         height: double.tryParse(_heightController.text) ?? oldUser.height,
         weight: double.tryParse(_weightController.text) ?? oldUser.weight,
         activityLevel: _activityLevel,
@@ -141,21 +174,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 controller: _nameController,
                 label: 'Nombre',
                 icon: Icons.person_outline,
-                validator: (value) =>
-                    (value == null || value.isEmpty) ? 'Introduce tu nombre' : null,
+                validator: (value) => (value == null || value.isEmpty)
+                    ? 'Introduce tu nombre'
+                    : null,
               ),
               const SizedBox(height: 20),
-              _buildTextField(
-                controller: _ageController,
-                label: 'Edad',
-                icon: Icons.cake_outlined,
-                keyboardType: TextInputType.number,
+              TextFormField(
+                controller: _birthDateController,
+                readOnly: true,
+                onTap: _pickBirthDate,
+                decoration: const InputDecoration(
+                  labelText: 'Fecha de nacimiento',
+                  prefixIcon: Icon(Icons.cake_outlined),
+                ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Introduce tu edad';
-                  }
-                  if (int.tryParse(value) == null || int.parse(value) <= 0) {
-                    return 'Introduce una edad válida';
+                  if (value == null || value.isEmpty || _birthDate == null) {
+                    return 'Introduce tu fecha de nacimiento';
                   }
                   return null;
                 },

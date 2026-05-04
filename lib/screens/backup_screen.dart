@@ -96,23 +96,31 @@ class _BackupScreenState extends State<BackupScreen> {
       } else {
         // Recargar las preferencias del ThemeProvider después de restaurar
         if (mounted) {
-          final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+          final themeProvider =
+              Provider.of<ThemeProvider>(context, listen: false);
           await themeProvider.loadPreferences();
-          if (kDebugMode) print('🎨 ThemeProvider recargado después de restauración');
+          if (kDebugMode)
+            print('🎨 ThemeProvider recargado después de restauración');
 
-          final mealPlanProvider = Provider.of<MealPlanProvider>(context, listen: false);
+          // Dejar tiempo para que el tema se aplique y sea visible antes de reiniciar.
+          await Future.delayed(const Duration(milliseconds: 300));
+
+          final mealPlanProvider =
+              Provider.of<MealPlanProvider>(context, listen: false);
           await mealPlanProvider.reloadFromStorage();
-          if (kDebugMode) print('🍽️ MealPlanProvider recargado después de restauración');
+          if (kDebugMode)
+            print('🍽️ MealPlanProvider recargado después de restauración');
         }
 
         scaffoldMessenger.showSnackBar(
           const SnackBar(
-              content: Text('✅ Restauración completada. Reiniciando...'),
-              backgroundColor: Colors.green),
+            content: Text('✅ Restauración completada. Tema aplicado.'),
+            backgroundColor: Colors.green,
+          ),
         );
 
-        // Esperar un momento para que el usuario vea el mensaje
-        await Future.delayed(const Duration(milliseconds: 500));
+        // Esperar para que el usuario vea el cambio de tema antes de reiniciar
+        await Future.delayed(const Duration(milliseconds: 1200));
 
         // Reiniciar la app completamente
         restartApp();
@@ -145,7 +153,8 @@ class _BackupScreenState extends State<BackupScreen> {
               style: GoogleFonts.lato(
                 fontSize: 13,
                 height: 1.4,
-                color: highlight ? Colors.amber.shade900 : Colors.green.shade700,
+                color:
+                    highlight ? Colors.amber.shade900 : Colors.green.shade700,
                 fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -210,7 +219,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    
+
                     // Título
                     Text(
                       'Respaldo Local',
@@ -222,7 +231,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    
+
                     // Descripción
                     Text(
                       'Protege tus datos exportando un respaldo o restaura tus registros importando uno anterior.',
@@ -237,14 +246,15 @@ class _BackupScreenState extends State<BackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 48),
-                    
+
                     // Botón Exportar
                     ElevatedButton.icon(
                       onPressed: _exportBackup,
                       icon: const Icon(Icons.cloud_upload_outlined, size: 20),
                       label: const Text(
                         'Exportar Respaldo',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -257,7 +267,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    
+
                     // Botón Importar
                     OutlinedButton.icon(
                       onPressed: _importBackup,
@@ -283,7 +293,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    
+
                     // Tarjeta informativa sobre qué se respalda
                     Card(
                       elevation: 2,
@@ -342,9 +352,12 @@ class _BackupScreenState extends State<BackupScreen> {
                             _buildBackupItem('Mediciones corporales'),
                             _buildBackupItem('Ayunos y meditaciones'),
                             _buildBackupItem('Tareas diarias y recordatorios'),
-                            _buildBackupItem('Metas mensuales de tareas', highlight: true),
-                            _buildBackupItem('Rachas de todas las actividades', highlight: true),
-                            _buildBackupItem('Logros, XP y nivel', highlight: true),
+                            _buildBackupItem('Metas mensuales de tareas',
+                                highlight: true),
+                            _buildBackupItem('Rachas de todas las actividades',
+                                highlight: true),
+                            _buildBackupItem('Logros, XP y nivel',
+                                highlight: true),
                             _buildBackupItem('Recetas personalizadas'),
                             _buildBackupItem('Preferencias y tema'),
                           ],
@@ -352,7 +365,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Tarjeta informativa mejorada
                     Card(
                       elevation: 2,
